@@ -27,6 +27,7 @@ import { ACTIONS } from '../../state/reducer.js';
 import { useTune } from '../../state/StoreProvider.jsx';
 
 import styles from './AirflowScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /** @typedef {import('../../components/TuningGrid.jsx').Selection} Selection */
 
@@ -80,10 +81,10 @@ export function AirflowScreen({ children, veLog }) {
       <div className={styles.wrap}>
         <div className={styles.main}>
           <div className={styles.gridHead}>
-            <Eyebrow icon={Grid3x3}>Volumetric Efficiency</Eyebrow>
+            <Eyebrow icon={Grid3x3}>{tx("Volumetric Efficiency")}</Eyebrow>
             <UndoControls />
           </div>
-          <div className={styles.intro}>How completely the cylinder fills at each engine speed and load. Rows are manifold pressure (MAP kPa &mdash; about 100 is wide open, higher is boost); columns are RPM. Tap any cell for reference data; drag or shift-click for a range.</div>
+          <div className={styles.intro}>{tx("How completely the cylinder fills at each engine speed and load. Rows are manifold pressure (MAP kPa — about 100 is wide open, higher is boost); columns are RPM. Tap any cell for reference data; drag or shift-click for a range.")}</div>
           <LayoutSwitch />
           <SelectModeBar rangeMode={rangeMode} setRangeMode={setRangeMode} setSelection={setSelection} diffView={diffView} setDiffView={setDiffView} dims={dims} />
           <GridOrSurface data={ve} min={10} max={130} decimals={0} unit="%" title="Volumetric efficiency" axes={axes}>
@@ -95,9 +96,10 @@ export function AirflowScreen({ children, veLog }) {
           )}
 
           <ExpandableInfo title="What VE actually means">
-            VE compares the air trapped in the cylinder to the theoretical maximum the swept volume could hold. It rises with RPM as intake tuning matches resonance, then falls as the valves cannot flow fast enough — that fall is why every N/A engine has a torque peak. More air here means more fuel needed to hit a given AFR and more potential torque; VE is really the master variable, and timing/AFR are how you extract power from whatever air is already there.
-            <br /><br /><b className={styles.em}>As a beginner:</b> leave VE alone at first. It is set by real hardware (intake, heads, cams) — fitting an intake, headers or a cat-back on BUILD already moves it for you. Spend your early pulls learning TIMING and AFR before you start hand-editing VE.
-            <br /><br /><b className={styles.em}>How it is really tuned:</b> no ECU and no tuner can see the engine&apos;s true VE. What you can see is the wideband. Wherever the engine ran leaner than the AFR table asked, it got more air than the VE table thought, by that ratio; the fuel trims say the same thing in closed loop. Tuning software sorts that error into the cells the car was driven through and corrects only those. Log a pull or a drive, apply about half from <b className={styles.em}>Correct VE from logs</b>, log again, and repeat until the cells you use are within 2–3%. On a speed-density ECU this is the job after every change that moves air: intake, cam, exhaust, boost.
+            
+            {tx("VE compares the air trapped in the cylinder to the theoretical maximum the swept volume could hold. It rises with RPM as intake tuning matches resonance, then falls as the valves cannot flow fast enough — that fall is why every N/A engine has a torque peak. More air here means more fuel needed to hit a given AFR and more potential torque; VE is really the master variable, and timing/AFR are how you extract power from whatever air is already there.")}
+            <br /><br /><b className={styles.em}>{tx("As a beginner:")}</b>  {tx("leave VE alone at first. It is set by real hardware (intake, heads, cams) — fitting an intake, headers or a cat-back on BUILD already moves it for you. Spend your early pulls learning TIMING and AFR before you start hand-editing VE.")}
+            <br /><br /><b className={styles.em}>{tx("How it is really tuned:")}</b>  {tx("no ECU and no tuner can see the engine's true VE. What you can see is the wideband. Wherever the engine ran leaner than the AFR table asked, it got more air than the VE table thought, by that ratio; the fuel trims say the same thing in closed loop. Tuning software sorts that error into the cells the car was driven through and corrects only those. Log a pull or a drive, apply about half from")} <b className={styles.em}>{tx("Correct VE from logs")}</b>{tx(", log again, and repeat until the cells you use are within 2–3%. On a speed-density ECU this is the job after every change that moves air: intake, cam, exhaust, boost.")}
           </ExpandableInfo>
           {children}
         </div>

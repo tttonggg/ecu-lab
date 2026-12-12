@@ -34,6 +34,7 @@ import { useRoadTest } from '../../state/StoreProvider.jsx';
 import { T } from '../../theme.js';
 
 import styles from './ResultScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * One event band. Rendered through `ReferenceArea`'s `shape` so it can carry the
@@ -127,14 +128,15 @@ export function ResultScreen({ chartData, engineDerived, ghostLabel, bands = [],
     <>
       {roadTest ? (
         <Panel tight className={styles.panel} data-tour="dyno-power">
-          <div className={styles.chartLabel}>POWER &amp; TORQUE</div>
+          <div className={styles.chartLabel}>{tx("POWER & TORQUE")}</div>
           <p className={styles.roadNote}>
-            Road test: the wideband and the ECU log everything below, but nothing on a road measures power. A dyno does.
+            
+            {tx("Road test: the wideband and the ECU log everything below, but nothing on a road measures power. A dyno does.")}
           </p>
         </Panel>
       ) : (
       <Panel tight className={styles.panel} data-tour="dyno-power">
-        <div className={styles.chartLabel}>POWER &amp; TORQUE</div>
+        <div className={styles.chartLabel}>{tx("POWER & TORQUE")}</div>
         <ResponsiveContainer width="100%" height={200}>
           <LineChart
             data={chartData} margin={{ top: 4, right: 12, left: -14, bottom: 0 }}
@@ -161,7 +163,7 @@ export function ResultScreen({ chartData, engineDerived, ghostLabel, bands = [],
       )}
 
       <Panel tight className={styles.panel} data-tour="dyno-afr-timing">
-        <div className={styles.chartLabel}>AFR (COMMANDED VS ACTUAL) / TIMING</div>
+        <div className={styles.chartLabel}>{tx("AFR (COMMANDED VS ACTUAL) / TIMING")}</div>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart
             data={chartData} margin={{ top: 4, right: 12, left: -14, bottom: 0 }}

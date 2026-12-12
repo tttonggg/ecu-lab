@@ -246,6 +246,24 @@
   visibility: hidden;
 }
 
+:global(html[lang="th"]) .run::after {
+  content: '● กำลังทำงาน';
+}
+
+:global(html[lang="th"]) .navLabel {
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The build line is mono so the figures line up. In Thai it also carries words
+   (เทอร์โบ, ออกเทน) and the mono face has no Thai glyphs, so those words fell
+   back one character at a time. Plex Sans Thai covers both. */
+:global(html[lang="th"]) .engine {
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .run > *,
 .run::after {
   grid-area: 1 / 1;
@@ -310,6 +328,10 @@
     padding-bottom: 0;
     border-top: none;
     border-right: 1px solid var(--line);
+  }
+
+  :global(html[lang="th"]) .nav {
+    width: 96px;
   }
 
   .navItem {

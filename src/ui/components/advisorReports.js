@@ -16,6 +16,7 @@
  */
 
 import { LOAD, OPEN_LOOP_KPA, RPM } from '../../sim/index.js';
+import { tf } from '../i18n.js';
 
 import { inRect, rectOf } from './selection.js';
 
@@ -28,9 +29,6 @@ import { inRect, rectOf } from './selection.js';
  * @property {string} state which body the renderer should show
  * @property {object} detail numbers and cell records the body needs
  */
-
-/** English, not a template with a stray "1 cells" in it. */
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Does this category contain the cell at (ri, ci)? */
 const holds = (arr, ri, ci) => arr.some((c) => c.ri === ri && c.ci === ci);
@@ -61,7 +59,7 @@ export function sparkReport(calAdvice, selection) {
         tone: 'danger',
         headline: cell.sparkCannotFix
           ? 'Past the knock limit at any spark the table can hold'
-          : `${(cell.current - cell.knockCeiling).toFixed(1)} deg past the knock limit`,
+          : tf('{n} deg past the knock limit', { n: (cell.current - cell.knockCeiling).toFixed(1) }),
         state: 'cell-over',
         detail: { cell },
       };
@@ -69,7 +67,7 @@ export function sparkReport(calAdvice, selection) {
     if (holds(pastMbt, cell.ri, cell.ci)) {
       return {
         tone: 'warn',
-        headline: `${(cell.current - cell.mbt).toFixed(1)} deg past MBT`,
+        headline: tf('{n} deg past MBT', { n: (cell.current - cell.mbt).toFixed(1) }),
         state: 'cell-past-mbt',
         detail: { cell },
       };
@@ -77,7 +75,7 @@ export function sparkReport(calAdvice, selection) {
     if (holds(underAdvanced, cell.ri, cell.ci)) {
       return {
         tone: 'warn',
-        headline: `${cell.delta.toFixed(1)} deg below what this build allows`,
+        headline: tf('{n} deg below what this build allows', { n: cell.delta.toFixed(1) }),
         state: 'cell-under',
         detail: { cell },
       };
@@ -94,18 +92,18 @@ export function sparkReport(calAdvice, selection) {
     if (over > 0) {
       return {
         tone: 'danger',
-        headline: `${over} of these cells ${over === 1 ? 'is' : 'are'} past the knock limit`,
+        headline: tf(over === 1 ? '{n} of these cells is past the knock limit' : '{n} of these cells are past the knock limit', { n: over }),
         state: 'group-over',
         detail: { count: over },
       };
     }
     const past = countIn(pastMbt, selection);
     if (past > 0) {
-      return { tone: 'warn', headline: `${past} of these cells ${past === 1 ? 'is' : 'are'} past MBT`, state: 'group-past-mbt', detail: { count: past } };
+      return { tone: 'warn', headline: tf(past === 1 ? '{n} of these cells is past MBT' : '{n} of these cells are past MBT', { n: past }), state: 'group-past-mbt', detail: { count: past } };
     }
     const under = countIn(underAdvanced, selection);
     if (under > 0) {
-      return { tone: 'warn', headline: `${under} of these cells ${under === 1 ? 'has' : 'have'} advance left`, state: 'group-under', detail: { count: under } };
+      return { tone: 'warn', headline: tf(under === 1 ? '{n} of these cells has advance left' : '{n} of these cells have advance left', { n: under }), state: 'group-under', detail: { count: under } };
     }
     return { tone: 'ok', headline: 'Nothing flagged in this band', state: 'group-clean', detail: {} };
   }
@@ -116,7 +114,7 @@ export function sparkReport(calAdvice, selection) {
   if (overAdvanced.length > 0) {
     return {
       tone: 'danger',
-      headline: `${plural(overAdvanced.length, 'cell')} beyond the knock limit`,
+      headline: tf('{n} {word} beyond the knock limit', { n: overAdvanced.length, word: overAdvanced.length === 1 ? 'cell' : 'cells' }),
       state: 'table-over',
       detail: { count: overAdvanced.length, cells: overAdvanced.slice(0, 5), more: Math.max(0, overAdvanced.length - 5) },
     };
@@ -156,7 +154,7 @@ export function fuelReport(calAdvice, selection) {
       const direction = cell.delta < 0 ? 'lean' : 'rich';
       return {
         tone: 'warn',
-        headline: `${Math.abs(cell.delta).toFixed(1)} AFR ${direction} of best power`,
+        headline: tf(direction === 'lean' ? '{n} AFR lean of best power' : '{n} AFR rich of best power', { n: Math.abs(cell.delta).toFixed(1) }),
         state: 'cell-off',
         detail: { cell },
       };
@@ -169,7 +167,7 @@ export function fuelReport(calAdvice, selection) {
     // there is no severity order to preserve — just the count in the band.
     const off = countIn(wrongMix, selection);
     if (off > 0) {
-      return { tone: 'warn', headline: `${off} of these cells ${off === 1 ? 'is' : 'are'} off best power`, state: 'group-off', detail: { count: off } };
+      return { tone: 'warn', headline: tf(off === 1 ? '{n} of these cells is off best power' : '{n} of these cells are off best power', { n: off }), state: 'group-off', detail: { count: off } };
     }
     return { tone: 'ok', headline: 'Nothing flagged in this band', state: 'group-clean', detail: {} };
   }
@@ -181,7 +179,7 @@ export function fuelReport(calAdvice, selection) {
   if (wrongMix.length > 0) {
     return {
       tone: 'warn',
-      headline: `${plural(wrongMix.length, 'high-load cell')} off best power`,
+      headline: tf('{n} {word} off best power', { n: wrongMix.length, word: wrongMix.length === 1 ? 'high-load cell' : 'high-load cells' }),
       state: 'table-off',
       detail: { count: wrongMix.length, cells: wrongMix.slice(0, 5), more: Math.max(0, wrongMix.length - 5) },
     };

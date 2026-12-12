@@ -8,6 +8,7 @@
  * `EcuLab.jsx`, which owns their handlers, and are matched here beside the pages.
  */
 
+import { tx } from './i18n.js';
 import { ROUTES, TAB_NAMES } from './routing.js';
 
 /**
@@ -162,9 +163,10 @@ const NO_MATCH = 5;
  */
 function rank(q, c) {
   const label = c.label.toLowerCase();
-  if (label.startsWith(q)) return 0;
+  const shown = tx(c.label).toLowerCase();
+  if (label.startsWith(q) || shown.startsWith(q)) return 0;
   if (words(label).some((w) => w.startsWith(q))) return 1;
-  if (label.includes(q)) return 2;
+  if (label.includes(q) || shown.includes(q)) return 2;
   if (c.keywords.some((k) => k.startsWith(q))) return 3;
   // A query of several words, typed the way the palette prints a page ("tune spark",
   // "dyno hist", even "tune › spark"): each word starts a word of the tab, the label

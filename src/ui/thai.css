@@ -1,0 +1,41 @@
+/* Thai type. IBM Plex Sans Thai is on --sans for both languages; these
+   overrides only apply while the document language is Thai, so tone marks
+   have room and tracked uppercase labels do not pull the words apart.
+   Sizes stay on the same ramp as tokens.css, each step still larger than
+   the last. No colours here: status colour stays in the tokens. */
+
+html[lang="th"] {
+  --fs-micro: 12px;
+  --fs-xs: 13px;
+  --fs-sm: 14.5px;
+  --fs-base: 16px;
+  --fs-md: 17px;
+  --fs-lg: 21px;
+}
+
+html[lang="th"] body {
+  line-height: 1.55;
+  font-family: var(--sans);
+}
+
+html[lang="th"] * {
+  letter-spacing: 0 !important;
+}
+
+html[lang="th"] button,
+html[lang="th"] input,
+html[lang="th"] select,
+html[lang="th"] textarea,
+html[lang="th"] option {
+  font-family: var(--sans);
+}
+
+html[lang="th"] .th-eyebrow {
+  font-size: 12px !important;
+  line-height: 1.35;
+}
+
+html[lang="th"] .th-note {
+  font-size: 13px !important;
+  line-height: 1.55;
+}

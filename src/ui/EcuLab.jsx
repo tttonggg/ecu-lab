@@ -35,6 +35,7 @@ import {
   beepEngineAudio, converterEngineAudio, createEngineAudio, setEngineAudioActive,
   shiftEngineAudio, silenceEngineAudio, updateEngineAudio, wakeEngineAudio,
 } from './audio/engineAudio.js';
+import { I18nProvider, LocaleBoundary } from './I18nProvider.jsx';
 import { T, utilisationColor } from './theme.js';
 import { BUILD_VERSION } from '../version.js';
 import { loadCareer, loadShop, saveCareer, saveShop } from '../storage.js';
@@ -93,6 +94,7 @@ import { LogScreen } from './screens/dyno/LogScreen.jsx';
 import { EngineStart } from './screens/build/EngineStart.jsx';
 import { ResultScreen } from './screens/dyno/ResultScreen.jsx';
 import { ScoreScreen } from './screens/dyno/ScoreScreen.jsx';
+import { tf, tx } from './i18n.js';
 
 /** The tabs that need an engine; HOME (stats, health, Learn) does not. */
 const ENGINE_TABS = ['build', 'tune', 'live', 'dyno', 'drag'];
@@ -116,7 +118,7 @@ function LockedSettings({ section }) {
   return (
     <div style={{ margin: '4px 0 16px', padding: '10px 12px', borderRadius: 10, border: `1px dashed ${T.line}`, fontSize: 12, color: T.ink2, lineHeight: 1.55, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
       <Lock size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
-      <span>The ECU&apos;s settings for this page are locked until the shop takes the <b style={{ color: T.ink }}>{course?.title ?? 'right'}</b> course.</span>
+      <span>{tx("The ECU's settings for this page are locked until the shop takes the")} <b style={{ color: T.ink }}>{course?.title ?? 'right'}</b> course.</span>
     </div>
   );
 }
@@ -134,7 +136,7 @@ function Tach({ rpm, cylinders, running, fullScaleRpm }) {
         <DialMark size={168} pct={pct} live={running} />
         <div style={{ position: 'absolute', top: '58%', left: '50%', transform: 'translate(-50%,-50%)', textAlign: 'center' }}>
           <div style={{ fontSize: 26, fontWeight: 800, fontFamily: T.mono, color: T.ink }}>{Math.round(rpm)}</div>
-          <div style={{ fontSize: 8.5, color: T.ink2, letterSpacing: 1.5, fontWeight: 700 }}>RPM</div>
+          <div style={{ fontSize: 8.5, color: T.ink2, letterSpacing: 1.5, fontWeight: 700 }}>{tx("RPM")}</div>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 4, justifyContent: 'center', marginTop: 8, height: 26 }}>
@@ -1479,11 +1481,12 @@ export function EcuLabApp() {
         {inCareer && !career.working && tab !== 'shop' && (
           <div style={{ padding: 16 }}>
             <Panel>
-              <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 6 }}>The bay is empty</div>
+              <div style={{ fontSize: 13.5, fontWeight: 800, marginBottom: 6 }}>{tx("The bay is empty")}</div>
               <div style={{ fontSize: 12.5, color: T.ink2, lineHeight: 1.6, marginBottom: 12 }}>
-                There is no customer car to work on. Take one in from the shop&apos;s CUSTOMERS board.
+                
+                {tx("There is no customer car to work on. Take one in from the shop's CUSTOMERS board.")}
               </div>
-              <Button size="sm" onClick={() => changeTab('shop')}>GO TO THE SHOP</Button>
+              <Button size="sm" onClick={() => changeTab('shop')}>{tx("GO TO THE SHOP")}</Button>
             </Panel>
           </div>
         )}
@@ -1537,19 +1540,18 @@ export function EcuLabApp() {
             {inCareer && (
               <Panel tight style={{ marginBottom: 14, fontSize: 12.5, color: T.ink2, lineHeight: 1.6 }}>
                 {buildOpen ? (
-                  <><b style={{ color: T.ink }}>Build it.</b> This is an engine-building job: every part here is yours to choose, and the
-                    customer pays for them. Build to their list on the job ticket, then log and tune what you built.</>
+                  <><b style={{ color: T.ink }}>{tx("Build it.")}</b>  {tx("This is an engine-building job: every part here is yours to choose, and the customer pays for them. Build to their list on the job ticket, then log and tune what you built.")}</>
                 ) : (
-                  <><b style={{ color: T.ink }}>The customer&apos;s car.</b> Open any section to see what is fitted. The parts are theirs:
-                    the job is the calibration, so nothing here can be changed.</>
+                  <><b style={{ color: T.ink }}>{tx("The customer's car.")}</b>  {tx("Open any section to see what is fitted. The parts are theirs: the job is the calibration, so nothing here can be changed.")}</>
                 )}
               </Panel>
             )}
             <BuildLocked.Provider value={inCareer && !buildOpen}>
-            <Eyebrow icon={Settings}>Garage</Eyebrow>
+            <Eyebrow icon={Settings}>{tx("Garage")}</Eyebrow>
             {!inCareer && (
               <p style={{ fontSize: 12.5, color: T.ink2, lineHeight: 1.6, marginTop: 0, marginBottom: 14 }}>
-                Design the car before you tune it. Tap a section to open it — every choice inside changes real physics elsewhere in the sandbox.
+                
+                {tx("Design the car before you tune it. Tap a section to open it — every choice inside changes real physics elsewhere in the sandbox.")}
               </p>
             )}
 
@@ -1588,11 +1590,11 @@ export function EcuLabApp() {
                 entries send you there — shown only while that pull still describes this
                 setup. The open page is aria-current "true", not "page": the side nav
                 already says "page" for TUNE, and two of them read as two current pages. */}
-            <nav aria-label="TUNE pages" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <nav aria-label={tx('TUNE pages')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {[0, 1, 2].filter((rowIdx) => tuneViews.some((v) => v.row === rowIdx)).map((rowIdx) => (
                 <div key={rowIdx}>
-                  <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: T.ink2, margin: '4px 0 5px' }}>
-                    {TUNE_GROUPS[rowIdx]}
+                  <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.04em', lineHeight: 1.35, color: T.ink2, margin: '4px 0 5px' }}>
+                    {tx(TUNE_GROUPS[rowIdx])}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {tuneViews.filter((v) => v.row === rowIdx).map((v) => {
@@ -1603,15 +1605,20 @@ export function EcuLabApp() {
                       return (
                         <button key={v.id} onClick={() => { goSection('tune', v.id); setSelection(null); }}
                           aria-current={on ? 'true' : undefined}
-                          aria-label={locked ? `${v.label}, locked until the shop trains for it`
-                            : flagged ? `${v.label}, named by ${flagged} ${flagged === 1 ? 'entry' : 'entries'} in the last pull's log` : undefined}
+                          aria-label={locked
+                            ? tf('{label}, locked until the shop trains for it', { label: tx(v.label) })
+                            : flagged
+                              ? tf(flagged === 1
+                                ? '{label}, named by {n} entry in the last pull\'s log'
+                                : '{label}, named by {n} entries in the last pull\'s log', { label: tx(v.label), n: flagged })
+                              : undefined}
                           style={{
-                            position: 'relative', flex: '1 1 60px', padding: '9px 0 8px', borderRadius: 10, display: 'flex', flexDirection: 'column',
-                            alignItems: 'center', gap: 4, fontWeight: 800, fontSize: 9.5, letterSpacing: 0.3,
+                            position: 'relative', flex: '1 1 60px', padding: '9px 4px 8px', borderRadius: 10, display: 'flex', flexDirection: 'column',
+                            alignItems: 'center', gap: 4, fontWeight: 800, fontSize: 12, letterSpacing: 0.02, lineHeight: 1.25, textAlign: 'center',
                             border: `1px solid ${on ? T.acc : T.line}`, background: on ? T.accBg : rowIdx ? T.panel : T.panel2,
                             color: on ? T.accInk : T.ink2,
                           }}>
-                          <Icon size={15} />{v.label}
+                          <Icon size={15} />{tx(v.label)}
                           {flagged > 0 && (
                             <span aria-hidden="true" style={{
                               position: 'absolute', top: 3, right: 4, minWidth: 15, height: 15, padding: '0 4px', borderRadius: 8,
@@ -1628,7 +1635,8 @@ export function EcuLabApp() {
             </nav>
             {Object.keys(attention).length > 0 && (
               <div style={{ fontSize: 10.5, color: T.ink2, marginTop: 2 }}>
-                Numbered pages are where the last pull&apos;s log sends you — DYNO › PULL LOG has the details.
+                
+                {tx("Numbered pages are where the last pull's log sends you — DYNO › PULL LOG has the details.")}
               </div>
             )}
           </div>
@@ -1640,12 +1648,12 @@ export function EcuLabApp() {
             <div style={{ padding: 16 }}>
               <Panel>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 800, marginBottom: 6 }}>
-                  <Lock size={15} aria-hidden="true" /> Your shop has not learned this yet
+                  <Lock size={15} aria-hidden="true" />  {tx("Your shop has not learned this yet")}
                 </div>
                 <div style={{ fontSize: 12.5, color: T.ink2, lineHeight: 1.6, marginBottom: 12 }}>
-                  {course ? <>The <b style={{ color: T.ink }}>{course.title}</b> course opens this page. It is on the shop&apos;s TRAINING board.</> : 'Training opens this page.'}
+                  {course ? <>{tx("The")} <b style={{ color: T.ink }}>{course.title}</b>  {tx("course opens this page. It is on the shop's TRAINING board.")}</> : 'Training opens this page.'}
                 </div>
-                <Button size="sm" onClick={() => changeTab('shop')}>GO TO THE SHOP</Button>
+                <Button size="sm" onClick={() => changeTab('shop')}>{tx("GO TO THE SHOP")}</Button>
               </Panel>
             </div>
           );
@@ -1697,14 +1705,15 @@ export function EcuLabApp() {
             <Eyebrow icon={Activity}>{roadTest ? 'Road Test' : 'Dyno Cell'}</Eyebrow>
             {roadTest && (
               <div style={{ fontSize: 12, color: T.ink2, lineHeight: 1.55, marginBottom: 10 }}>
-                The shop has no dyno yet, so a pull is a run up through the gears on the road: the wideband and the ECU log
-                everything, but nothing measures power. The shop can buy a dyno.
+                
+                {tx("The shop has no dyno yet, so a pull is a run up through the gears on the road: the wideband and the ECU log everything, but nothing measures power. The shop can buy a dyno.")}
               </div>
             )}
-            <div style={{ fontSize: 12, color: T.ink2, marginBottom: 8, fontWeight: 600 }}>Manifold pressure for the pull (load)</div>
+            <div style={{ fontSize: 12, color: T.ink2, marginBottom: 8, fontWeight: 600 }}>{tx("Manifold pressure for the pull (load)")}</div>
             <Seg label="Manifold pressure for the pull (load)" options={[100, 70, 40].map((l) => ({ label: `${l} kPa`, id: l }))} value={loadKpa} onChange={(v) => dispatch({ type: ACTIONS.SET_SESSION_FIELD, field: 'loadKpa', value: v })} />
             <div style={{ fontSize: 10.5, color: T.ink2, marginTop: 4, marginBottom: 4 }}>
-              ~100 kPa is wide-open throttle naturally aspirated. Boost adds on top and walks the tables into the higher-MAP rows automatically.
+              
+              {tx("~100 kPa is wide-open throttle naturally aspirated. Boost adds on top and walks the tables into the higher-MAP rows automatically.")}
             </div>
             {nitrous && (
               <div style={{ marginTop: 10 }}>
@@ -1889,8 +1898,12 @@ export function EcuLabApp() {
  */
 export default function EcuLab({ blankStart = false }) {
   return (
-    <StoreProvider blank={blankStart}>
-      <EcuLabApp />
-    </StoreProvider>
+    <I18nProvider>
+      <StoreProvider blank={blankStart}>
+        <LocaleBoundary>
+          <EcuLabApp />
+        </LocaleBoundary>
+      </StoreProvider>
+    </I18nProvider>
   );
 }

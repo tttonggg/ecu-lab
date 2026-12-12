@@ -26,6 +26,7 @@ import { useBuild, useRoadTest, useSession, useTune } from '../../state/StorePro
 import { deltaHeat, T, utilisationTone } from '../../theme.js';
 
 import styles from './DataScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * The three asked-to-got pairs for one sweep point.
@@ -189,9 +190,10 @@ export function DataScreen() {
 
   return (
     <>
-      <Eyebrow icon={Info}>Datalog</Eyebrow>
+      <Eyebrow icon={Info}>{tx("Datalog")}</Eyebrow>
       <div className={styles.intro}>
-        Every point of the pull, one at a time. Each line pairs <b className={styles.em}>what you asked for</b> with <b className={styles.em}>what the engine actually did</b> — a mismatch is the ECU telling you something.
+        
+        {tx("Every point of the pull, one at a time. Each line pairs")} <b className={styles.em}>{tx("what you asked for")}</b> with <b className={styles.em}>{tx("what the engine actually did")}</b>  {tx("— a mismatch is the ECU telling you something.")}
       </div>
 
       {/* Native range, not a hand-built drag surface: keyboard, touch, pointer and
@@ -246,7 +248,7 @@ export function DataScreen() {
         <PairRows point={shown} />
         {shown.breakdown && (
           <div className={styles.ecu} data-testid="ecu-readout">
-            <div className={styles.ecuHead}>ENGINE MANAGEMENT AT THIS POINT</div>
+            <div className={styles.ecuHead}>{tx("ENGINE MANAGEMENT AT THIS POINT")}</div>
             <p className={styles.ecuNote}>
               {!shown.protect?.length && !(shown.knockPull > 0) && !(shown.knockUnheard > 0.3) && !(shown.misfire > 5)
                 ? 'Nothing stepped in here: the engine ran your tables as written.'
@@ -272,33 +274,37 @@ export function DataScreen() {
       </div>
 
       <ExpandableInfo title="How to read a datalog">
-        Diagnosis happens in the <b className={styles.em}>asked → got</b> pairs, not in the power number.
-        <br /><br /><b className={styles.em}>Timing</b>: if the two differ, the ECU overrode you. That is knock retard, and the gap is roughly how far past the limit your table was (the ECU retards in whole steps). A common rule of thumb treats anything sustained above ~2° as a problem to fix.
-        <br /><br /><b className={styles.em}>Mixture</b>: if actual is not what you commanded, the cause is upstream of the fuel table — usually injectors out of duty cycle, MAF scaling, or injector scaling (TUNE › INJECTORS) that does not match the hardware. Do not paper over it by editing fuel cells; fix the cause.
-        <br /><br /><b className={styles.em}>INJ PW / DUTY</b>: duty is a time budget. At 7500 RPM there are only 16 ms in an engine cycle. Past about 90% there is no room left and the mixture goes lean regardless of what you asked for.
-        <br /><br /><b className={styles.em}>EGT</b>: exhaust temperature rises with retarded timing and as the mixture leans toward stoichiometric. Sustained above about 950–1000°C cooks turbines and valves.
-        <br /><br /><b className={styles.em}>PEAK P</b>: peak cylinder pressure is what the piston, rod and bearings physically carry, and it is set by compression ratio multiplied by manifold pressure, not by boost alone. In this app a naturally aspirated engine peaks around 60–70 bar and a factory turbo engine around 75–90; practitioners quote about 100–120 for real production turbo engines, so the app runs low here (see Learn article 39). Its own limit, about 105 bar, is set on the app&apos;s scale. Past that, stock pistons and rods start failing <i>without</i> any detonation to warn you — which is exactly what high-octane fuel hides, because octane buys knock margin and nothing else.
+        
+        {tx("Diagnosis happens in the")} <b className={styles.em}>{tx("asked → got")}</b>  {tx("pairs, not in the power number.")}
+        <br /><br /><b className={styles.em}>{tx("Timing")}</b>{tx(": if the two differ, the ECU overrode you. That is knock retard, and the gap is roughly how far past the limit your table was (the ECU retards in whole steps). A common rule of thumb treats anything sustained above ~2° as a problem to fix.")}
+        <br /><br /><b className={styles.em}>{tx("Mixture")}</b>{tx(": if actual is not what you commanded, the cause is upstream of the fuel table — usually injectors out of duty cycle, MAF scaling, or injector scaling (TUNE › INJECTORS) that does not match the hardware. Do not paper over it by editing fuel cells; fix the cause.")}
+        <br /><br /><b className={styles.em}>{tx("INJ PW / DUTY")}</b>{tx(": duty is a time budget. At 7500 RPM there are only 16 ms in an engine cycle. Past about 90% there is no room left and the mixture goes lean regardless of what you asked for.")}
+        <br /><br /><b className={styles.em}>{tx("EGT")}</b>{tx(": exhaust temperature rises with retarded timing and as the mixture leans toward stoichiometric. Sustained above about 950–1000°C cooks turbines and valves.")}
+        <br /><br /><b className={styles.em}>{tx("PEAK P")}</b>{tx(": peak cylinder pressure is what the piston, rod and bearings physically carry, and it is set by compression ratio multiplied by manifold pressure, not by boost alone. In this app a naturally aspirated engine peaks around 60–70 bar and a factory turbo engine around 75–90; practitioners quote about 100–120 for real production turbo engines, so the app runs low here (see Learn article 39). Its own limit, about 105 bar, is set on the app's scale. Past that, stock pistons and rods start failing")} <i>without</i>  {tx("any detonation to warn you — which is exactly what high-octane fuel hides, because octane buys knock margin and nothing else.")}
       </ExpandableInfo>
 
       <div className={styles.buildWrap}>
         <Button variant="ghost" onClick={exportSheet}>
-          EXPORT DYNO SHEET (CSV)
+          
+          {tx("EXPORT DYNO SHEET (CSV)")}
         </Button>
       </div>
 
-      <Eyebrow icon={Grid3x3}>Fuel Trim Histogram</Eyebrow>
+      <Eyebrow icon={Grid3x3}>{tx("Fuel Trim Histogram")}</Eyebrow>
       <ExpandableInfo title="How real tuners actually correct a VE table">
-        This is the workflow every professional platform is built around. You log a pull, bin the difference between commanded and actual mixture onto the same RPM x MAP grid as your VE table, then apply that error back into the cells.
-        <br /><br />A cell reading <b className={styles.em}>+6%</b> means the engine ran 6% leaner than you commanded, which can only happen if it actually pulled 6% <i>more</i> air than your VE table claimed — so that cell should go <b className={styles.em}>up</b> 6%. A negative cell means the opposite: the table is over-reporting airflow, the ECU is over-fuelling, and the number should come down.
-        <br /><br />The ECU has no way to measure cylinder filling directly. It fuels from your table and nothing else, so a wrong table means wrong fuel, every time. Blue cells are within tolerance; red means your table is lying to the ECU at that point. Correct, re-pull, repeat until it is flat. A cell you hit squarely lands on the truth in one pass; the rest take a couple, because every logged point is interpolated between four cells.
-        <br /><br />With a MAF blended into the fuel, part of the error is the MAF's own: a new intake housing changes what it reads. That part is taken out here and left for TUNE › SENSORS, because folding it into VE would have to be undone the moment the MAF is fixed. Points the table did not fuel (nitrous, maxed injectors, protection, fuel cut) are left out. TUNE › AIRFLOW runs the same numbers with the working shown per cell, and lets you apply half.
+        
+        {tx("This is the workflow every professional platform is built around. You log a pull, bin the difference between commanded and actual mixture onto the same RPM x MAP grid as your VE table, then apply that error back into the cells.")}
+        <br /><br />{tx("A cell reading")} <b className={styles.em}>+6%</b>  {tx("means the engine ran 6% leaner than you commanded, which can only happen if it actually pulled 6%")} <i>more</i>  {tx("air than your VE table claimed — so that cell should go")} <b className={styles.em}>up</b>  {tx("6%. A negative cell means the opposite: the table is over-reporting airflow, the ECU is over-fuelling, and the number should come down.")}
+        <br /><br />{tx("The ECU has no way to measure cylinder filling directly. It fuels from your table and nothing else, so a wrong table means wrong fuel, every time. Blue cells are within tolerance; red means your table is lying to the ECU at that point. Correct, re-pull, repeat until it is flat. A cell you hit squarely lands on the truth in one pass; the rest take a couple, because every logged point is interpolated between four cells.")}
+        <br /><br />{tx("With a MAF blended into the fuel, part of the error is the MAF's own: a new intake housing changes what it reads. That part is taken out here and left for TUNE › SENSORS, because folding it into VE would have to be undone the moment the MAF is fixed. Points the table did not fuel (nitrous, maxed injectors, protection, fuel cut) are left out. TUNE › AIRFLOW runs the same numbers with the working shown per cell, and lets you apply half.")}
       </ExpandableInfo>
       {!histogram ? (
         /* Not cyan: that is the chart-series hue. This takes the accent
            like every other action. */
         <div className={styles.buildWrap}>
           <Button onClick={buildHistogram}>
-            BUILD HISTOGRAM FROM THIS PULL
+            
+            {tx("BUILD HISTOGRAM FROM THIS PULL")}
           </Button>
         </div>
       ) : (
@@ -327,15 +333,17 @@ export function DataScreen() {
               ))}
             </div>
           </div>
-          <div className={styles.legend}>Cells show % airflow error (blank = not visited during this pull). Rows are MAP kPa, columns RPM.</div>
+          <div className={styles.legend}>{tx("Cells show % airflow error (blank = not visited during this pull). Rows are MAP kPa, columns RPM.")}</div>
           <div className={styles.actions}>
             <Button style={{ flex: 2 }} onClick={applyHistogram}>
-              APPLY CORRECTIONS TO VE
+              
+              {tx("APPLY CORRECTIONS TO VE")}
             </Button>
             {/* Not `danger`: discarding throws away a histogram that
                 BUILD HISTOGRAM regenerates from the same pull. */}
             <Button variant="ghost" style={{ flex: 1 }} onClick={() => dispatch({ type: ACTIONS.SET_SESSION_FIELD, field: 'histogram', value: null })}>
-              DISCARD
+              
+              {tx("DISCARD")}
             </Button>
           </div>
         </div>

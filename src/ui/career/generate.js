@@ -24,6 +24,17 @@ import { IDLES, SAFE, withMods } from './criteria.js';
 /** @typedef {import('./jobs.js').Job} Job */
 /** @typedef {import('./jobs.js').Criterion} Criterion */
 
+/**
+ * The text tests read stays the filled English sentence. `pattern` is what the
+ * screen translates, with the same `{slots}` the fill just replaced.
+ * @param {string} pattern
+ * @param {Record<string, string|number>} [vars]
+ */
+function filled(pattern, vars = {}) {
+  const text = pattern.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ''));
+  return { text, pattern, vars };
+}
+
 /** A small, fast, seedable generator (mulberry32). @param {number} seed */
 export function rng(seed) {
   let a = seed >>> 0;
@@ -134,9 +145,9 @@ const FAULTS = {
       { type: 'untouched', kind: 'request', table: 'afr', tol: 0.3, label: 'Fixed the cause, not by bending the fuel targets' },
     ],
     symptom: (r, p) => r.pick([
-      `I put ${INJECTOR_OPTS[p.injIdx].cc}s in it for later and now it runs like it’s choking.`,
-      `Bigger injectors went in (${INJECTOR_OPTS[p.injIdx].cc} cc). Now it stinks of fuel and the plugs are black.`,
-      `Swapped to ${INJECTOR_OPTS[p.injIdx].cc} cc injectors. It’s gutless and won’t start cold without a fight.`,
+      filled('I put {cc}s in it for later and now it runs like it’s choking.', { cc: INJECTOR_OPTS[p.injIdx].cc }),
+      filled('Bigger injectors went in ({cc} cc). Now it stinks of fuel and the plugs are black.', { cc: INJECTOR_OPTS[p.injIdx].cc }),
+      filled('Swapped to {cc} cc injectors. It’s gutless and won’t start cold without a fight.', { cc: INJECTOR_OPTS[p.injIdx].cc }),
     ]),
   },
   headers: {
@@ -169,9 +180,10 @@ const TEMPLATES = /** @type {Template[]} */ ([
     id: 'injectors', minLevel: 0, cars: ['v6', 'hr', 'de', 'n54', 'gti'], needs: {},
     make: ({ r, level, car }) => {
       const p = FAULTS.injectors.params(r, car);
+      const said = FAULTS.injectors.symptom(r, p);
       return {
         tier: 1, pay: payAt(280, level, r), rep: 4,
-        says: FAULTS.injectors.symptom(r, p), wants: 'Get it running right on these injectors. Don’t just lean the map out to hide it.',
+        says: said.text, copy: { says: said }, wants: 'Get it running right on these injectors. Don’t just lean the map out to hide it.',
         work: ['Injectors already fitted', 'Diagnose and correct'],
         carBuild: FAULTS.injectors.build(p), params: p,
         checks: [...FAULTS.injectors.checks(level), ...SAFE, idleAt(level)],
@@ -219,9 +231,10 @@ const TEMPLATES = /** @type {Template[]} */ ([
     make: ({ r, level }) => {
       const cam = r.pick([248, 252, 256, 260, 264].slice(0, 3 + Math.min(2, level)));
       const springs = cam >= 256 ? 78 : 72;
+      const said = filled('A shop put a {cam}° cam in. It sounds mean but it bogs, runs rough and pops up top. They said it “just needs a tune”.', { cam });
       return {
         tier: 2, pay: payAt(800, level, r), rep: 8,
-        says: `A shop put a ${cam}° cam in. It sounds mean but it bogs, runs rough and pops up top. They said it “just needs a tune”.`,
+        says: said.text, copy: { says: said },
         wants: 'Make it run right with the cam. I know it’ll idle lumpy.',
         work: ['Cam and springs already fitted', 'Re-map for the new cam'],
         carBuild: (b) => ({ engineConfig: { ...b.engineConfig, camDuration: cam, springRate: springs } }), params: { cam, springs },
@@ -262,9 +275,10 @@ const TEMPLATES = /** @type {Template[]} */ ([
     id: 'e85', minLevel: 1, cars: ['hr', 'de', 'v6'], needs: { equipment: ['flex'] },
     make: ({ r, level }) => {
       const injIdx = r.int(3, 4);
+      const said = filled('Converted to E85 with {cc} cc injectors. It bucks, smells rich, and I don’t know if it’s safe.', { cc: INJECTOR_OPTS[injIdx].cc });
       return {
         tier: 2, pay: payAt(760, level, r), rep: 8,
-        says: `Converted to E85 with ${INJECTOR_OPTS[injIdx].cc} cc injectors. It bucks, smells rich, and I don’t know if it’s safe.`,
+        says: said.text, copy: { says: said },
         wants: 'Make it safe and smooth on E85.',
         work: ['Check the ethanol content', 'Correct the calibration for the injectors and fuel'],
         carBuild: () => ({ octaneIdx: 3, injIdx }), params: { injIdx },
@@ -285,9 +299,10 @@ const TEMPLATES = /** @type {Template[]} */ ([
       // is no fault to find.
       const psi = r.int(7, 8 + Math.min(2, level));
       const curve = [0, 0, Math.round(psi * 0.4), Math.round(psi * 0.75), psi, psi, psi, Math.max(0, psi - 1)];
+      const said = filled('Bolted on a turbo kit: {psi} psi, intercooler, 550s. The kit said the ECU would “adapt”. It pulls hard, then it rattles and goes flat.', { psi });
       return {
         tier: 2, pay: payAt(1400, level, r), rep: 12,
-        says: `Bolted on a turbo kit: ${psi} psi, intercooler, 550s. The kit said the ECU would “adapt”. It pulls hard, then it rattles and goes flat.`,
+        says: said.text, copy: { says: said },
         wants: 'I want to use the boost, but I don’t want to blow it up.',
         work: ['Turbo kit fitted, injectors scaled', 'Road test and tune for boost'],
         carBuild: (b) => ({ turboOn: true, boostCurve: curve, injIdx: 2, ecuInjectorCc: 550, octaneIdx: 1, mods: { ...b.mods, intercooler: true } }),
@@ -309,11 +324,15 @@ const TEMPLATES = /** @type {Template[]} */ ([
       const [a, b] = r.pick([['intake', 'injectors'], ['headers', 'injectors'], ['intake', 'headers']]);
       const pa = FAULTS[a].params(r, car);
       const pb = FAULTS[b].params(r, car);
+      const sa = FAULTS[a].symptom(r, pa);
+      const sb = FAULTS[b].symptom(r, pb);
+      const textOf = (part) => (typeof part === 'string' ? part : part.text);
       const byType = new Map();
       for (const c of [...FAULTS[a].checks(level), ...FAULTS[b].checks(level)]) byType.set(`${c.type}:${c.label}`, c);
       return {
         tier: 2, pay: payAt(900, level, r), rep: 9,
-        says: `${FAULTS[a].symptom(r, pa)} And then: ${FAULTS[b].symptom(r, pb).replace(/^./, (x) => x.toLowerCase())}`,
+        says: `${textOf(sa)} And then: ${textOf(sb).replace(/^./, (x) => x.toLowerCase())}`,
+        copy: { says: { pair: [sa, sb] } },
         wants: 'Sort all of it out. I want it to drive like it should.',
         work: ['Parts already fitted', 'Diagnose everything, then correct it'],
         carBuild: (bb) => ({ ...FAULTS[a].build(pa)(bb), ...FAULTS[b].build(pb)({ ...bb, ...FAULTS[a].build(pa)(bb) }) }),
@@ -333,17 +352,25 @@ const TEMPLATES = /** @type {Template[]} */ ([
       // 240° cam and a retune, so the hardest ask still leaves room for a sensible build.
       const share = r.range(1.06, 1.09 + level * 0.0125);
       const redline = r.pick([null, null, 7200]);
+      const octane = OCTANE_OPTS[octaneIdx].label;
+      const pct = Math.round(share * 100 - 100);
+      const said = filled('I want more out of it without a turbo. It lives on {octane} octane, and I drive it every day.', { octane });
+      const asked = redline
+        ? filled('{pct}% more wheel horsepower than stock, naturally aspirated, on {octane}, and nothing past {redline} RPM.', { pct, octane, redline })
+        : filled('{pct}% more wheel horsepower than stock, naturally aspirated, on {octane}.', { pct, octane });
+      const power = filled('{pct}% more power than stock', { pct });
+      const fuel = filled('Runs on {fuel}', { fuel: octane });
+      const rev = redline ? filled('Revs no higher than {rpm}', { rpm: redline }) : null;
       return {
         tier: 3, pay: payAt(2200, level, r), rep: 14, build: true,
-        says: `I want more out of it without a turbo. It lives on ${OCTANE_OPTS[octaneIdx].label} octane, and I drive it every day.`,
-        wants: `${Math.round(share * 100 - 100)}% more wheel horsepower than stock, naturally aspirated, on ${OCTANE_OPTS[octaneIdx].label}${redline ? `, and nothing past ${redline} RPM` : ''}.`,
+        says: said.text, wants: asked.text, copy: { says: said, wants: asked },
         work: ['Customer pays for parts', 'Build the engine in BUILD, then tune it'],
         params: { octaneIdx, share, redline },
         checks: [
-          { type: 'minHp', kind: 'complaint', hpOf: { spec: { preset: car.preset }, share }, label: `${Math.round(share * 100 - 100)}% more power than stock` },
+          { type: 'minHp', kind: 'complaint', hpOf: { spec: { preset: car.preset }, share }, label: power.text, labelKey: power.pattern, labelVars: power.vars },
           { type: 'naOnly', kind: 'request', label: 'No turbo, supercharger or nitrous' },
-          { type: 'fuelIs', kind: 'request', octaneIdx, label: `Runs on ${OCTANE_OPTS[octaneIdx].label}` },
-          ...(redline ? [{ type: 'maxRedline', kind: 'request', max: redline, label: `Revs no higher than ${redline}` }] : []),
+          { type: 'fuelIs', kind: 'request', octaneIdx, label: fuel.text, labelKey: fuel.pattern, labelVars: fuel.vars },
+          ...(rev ? [{ type: 'maxRedline', kind: 'request', max: redline, label: rev.text, labelKey: rev.pattern, labelVars: rev.vars }] : []),
           ...SAFE, idleAt(Math.min(level, 1)),
         ],
         hint: 'It isn’t what I asked for yet. Read my list again.',
@@ -360,15 +387,22 @@ const TEMPLATES = /** @type {Template[]} */ ([
       // with speed as GM's measured friction does (October 2026); the old, flatter friction
       // let pump-fuel builds reach 25-38 %.
       const share = octaneIdx === 3 ? r.range(1.2, 1.25 + (level - 3) * 0.04) : r.range(1.15, 1.2 + (level - 3) * 0.03);
+      const octane = OCTANE_OPTS[octaneIdx].label;
+      const pct = Math.round(share * 100 - 100);
+      const asked = filled('{pct}% more than stock at the wheels on {fuel}, and it has to survive.', { pct, fuel: octane });
+      const power = filled('{pct}% more power than stock', { pct });
+      const fuel = filled('Runs on {fuel}', { fuel: octane });
       return {
         tier: 3, pay: payAt(3400, level, r), rep: 18, build: true,
-        says: `I want it fast, and I want to drive it to work. Boost is fine. ${octaneIdx === 3 ? 'There’s E85 at my station.' : 'Pump 93 only.'}`,
-        wants: `${Math.round(share * 100 - 100)}% more than stock at the wheels on ${OCTANE_OPTS[octaneIdx].label}, and it has to survive.`,
+        says: octaneIdx === 3
+          ? 'I want it fast, and I want to drive it to work. Boost is fine. There’s E85 at my station.'
+          : 'I want it fast, and I want to drive it to work. Boost is fine. Pump 93 only.',
+        wants: asked.text, copy: { wants: asked },
         work: ['Customer pays for parts', 'Build the engine in BUILD, then tune it'],
         params: { octaneIdx, share },
         checks: [
-          { type: 'minHp', kind: 'complaint', hpOf: { spec: { preset: car.preset }, share }, label: `${Math.round(share * 100 - 100)}% more power than stock` },
-          { type: 'fuelIs', kind: 'request', octaneIdx, label: `Runs on ${OCTANE_OPTS[octaneIdx].label}` },
+          { type: 'minHp', kind: 'complaint', hpOf: { spec: { preset: car.preset }, share }, label: power.text, labelKey: power.pattern, labelVars: power.vars },
+          { type: 'fuelIs', kind: 'request', octaneIdx, label: fuel.text, labelKey: fuel.pattern, labelVars: fuel.vars },
           { type: 'maxDuty', kind: 'safety', max: 90, label: 'Injectors with headroom left' },
           ...SAFE, idleAt(1),
         ],

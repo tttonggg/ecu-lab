@@ -21,6 +21,8 @@ import React, { useState } from 'react';
 
 import { ChevronDown } from 'lucide-react';
 
+import { tx } from '../i18n.js';
+
 import styles from './AdvisorPanel.module.css';
 
 /**
@@ -39,21 +41,21 @@ function AdvisorPanelImpl({ headline, tone, children }) {
 
   return (
     <section
-      aria-label="Advisor"
+      aria-label={tx('ADVISOR')}
       className={styles.panel}
       data-testid="advisor-panel"
       data-open={open ? 'true' : 'false'}
       data-tone={tone}
     >
       <div className={styles.head}>
-        <span className={styles.eyebrow}>ADVISOR</span>
-        <span className={styles.headline}>{headline}</span>
+        <span className={styles.eyebrow}>{tx('ADVISOR')}</span>
+        <span className={styles.headline}>{tx(headline)}</span>
         <ChevronDown size={15} className={styles.chevron} aria-hidden="true" />
         <button
           type="button"
           className={styles.toggle}
           aria-expanded={open ? 'true' : 'false'}
-          aria-label={open ? 'Hide advisor detail' : 'Show advisor detail'}
+          aria-label={tx(open ? 'Hide advisor detail' : 'Show advisor detail')}
           onClick={() => setOpen((v) => !v)}
         />
       </div>

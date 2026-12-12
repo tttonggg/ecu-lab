@@ -16,6 +16,7 @@ import { ACTIONS } from '../../state/reducer.js';
 import { useBuild } from '../../state/StoreProvider.jsx';
 
 import styles from './EngineStart.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * @returns {React.ReactElement}
@@ -27,14 +28,14 @@ export function EngineStart() {
 
   return (
     <div className={styles.page} data-testid="engine-start">
-      <h2 className={styles.title}>Choose your engine</h2>
+      <h2 className={styles.title}>{tx("Choose your engine")}</h2>
       <p className={styles.lead}>
-        Nothing is loaded yet. Pick a prebuilt factory engine to start from its published figures,
-        or enter your own engine&apos;s specs and the simulator will build its calibration from them.
+        
+        {tx("Nothing is loaded yet. Pick a prebuilt factory engine to start from its published figures, or enter your own engine's specs and the simulator will build its calibration from them.")}
       </p>
 
       <section aria-labelledby="start-prebuilt" className={styles.section}>
-        <h3 className={styles.h3} id="start-prebuilt">A prebuilt engine</h3>
+        <h3 className={styles.h3} id="start-prebuilt">{tx("A prebuilt engine")}</h3>
         {PRESET_GROUPS.map((g) => (
           <div key={g.manufacturer} className={styles.group}>
             <div className={styles.maker}>{g.manufacturer}</div>
@@ -54,10 +55,11 @@ export function EngineStart() {
       </section>
 
       <section aria-labelledby="start-own" className={styles.section}>
-        <h3 className={styles.h3} id="start-own">Or build your own</h3>
+        <h3 className={styles.h3} id="start-own">{tx("Or build your own")}</h3>
         <Panel>
           <p className={styles.formLead}>
-            Enter your engine&apos;s figures from its manual or build sheet. Nothing is filled in for you.
+            
+            {tx("Enter your engine's figures from its manual or build sheet. Nothing is filled in for you.")}
           </p>
           <EngineSpecForm onCreate={create} />
         </Panel>

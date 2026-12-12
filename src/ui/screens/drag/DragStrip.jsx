@@ -23,6 +23,7 @@ import { Panel } from '../../primitives/Panel.jsx';
 import { T, horizonGlowAlpha, smokeAlpha, strip } from '../../theme.js';
 
 import styles from './DragStrip.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * Body outlines, one per entry in `CAR_BODIES` and in the same order.
@@ -246,7 +247,7 @@ export function DragStrip({ res, tNow, running, treePhase, bodyIdx }) {
   return (
     <Panel tight className={styles.panel}>
       <div className={styles.markers}>
-        <span>START</span><span>60 FT</span><span>1/8</span><span>1/4 MILE</span>
+        <span>{tx("START")}</span><span>{tx("60 FT")}</span><span>1/8</span><span>{tx("1/4 MILE")}</span>
       </div>
 
       <div className={styles.row}>
@@ -296,9 +297,9 @@ export function DragStrip({ res, tNow, running, treePhase, bodyIdx }) {
       </div>
 
       <div className={styles.readout}>
-        <span className={styles.speed}>{mph.toFixed(0)}<span className={styles.unit}> MPH</span></span>
+        <span className={styles.speed}>{mph.toFixed(0)}<span className={styles.unit}>  {tx("MPH")}</span></span>
         <span className={spinning ? styles.spinning : styles.gear}>{spinning ? 'WHEELSPIN' : `GEAR ${gear}`}</span>
-        <span className={styles.revs}>{Math.round(rpm)}<span className={styles.unit}> RPM</span></span>
+        <span className={styles.revs}>{Math.round(rpm)}<span className={styles.unit}>  {tx("RPM")}</span></span>
       </div>
     </Panel>
   );

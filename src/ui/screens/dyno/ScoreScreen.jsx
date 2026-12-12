@@ -23,6 +23,7 @@ import { useSession } from '../../state/StoreProvider.jsx';
 import { statusColor } from '../../theme.js';
 
 import styles from './ScoreScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * @typedef {object} Scores
@@ -44,17 +45,14 @@ export function ScoreScreen({ scores, stale = false }) {
 
   return (
     <>
-      <Eyebrow icon={Trophy}>Scorecard</Eyebrow>
+      <Eyebrow icon={Trophy}>{tx("Scorecard")}</Eyebrow>
       {stale && (
         <Note tone="warn">
-          <b>This is the last pull, from before your latest change.</b> The setup on
-          screen — build, calibration and dyno load — is not the one these numbers were
-          measured on, so they have been left exactly as they were rather than re-graded
-          against a run that never happened. Run another pull to score what you have now.
+          <b>{tx("This is the last pull, from before your latest change.")}</b>  {tx("The setup on screen — build, calibration and dyno load — is not the one these numbers were measured on, so they have been left exactly as they were rather than re-graded against a run that never happened. Run another pull to score what you have now.")}
         </Note>
       )}
       <Panel className={styles.pullPanel}>
-        <div className={styles.pullLabel}>PULL SCORE</div>
+        <div className={styles.pullLabel}>{tx("PULL SCORE")}</div>
         <div className={styles.pullValue}>{scores.pull}</div>
         {/* NEW BEST is a fact about the run that produced this number, decided when it
             was banked — not a live `pull >= bestScore` comparison, which is true by
@@ -79,7 +77,7 @@ export function ScoreScreen({ scores, stale = false }) {
           );
         })}
       </div>
-      <Note>Pull Score rewards actual output (peak whp + torque), scaled by how clean (Tuning) and how sound (Engineer) the build is — a big, slightly imperfect pull can still out-score a small, spotless one. It has no ceiling; every pull is a chance to beat your best.</Note>
+      <Note>{tx("Pull Score rewards actual output (peak whp + torque), scaled by how clean (Tuning) and how sound (Engineer) the build is — a big, slightly imperfect pull can still out-score a small, spotless one. It has no ceiling; every pull is a chance to beat your best.")}</Note>
       {(scores.tuning.deductions.length > 0 || scores.engineer.deductions.length > 0) && (
         <Panel tight className={styles.deductions}>
           {scores.tuning.deductions.map((d, i) => <div key={'t' + i}>{d}</div>)}
@@ -89,7 +87,8 @@ export function ScoreScreen({ scores, stale = false }) {
       {scores.tuning.advisories?.length > 0 && (
         <div className={styles.advisoriesWrap}>
           <div className={styles.advisoriesLabel}>
-            HARDWARE TRADE-OFFS · NOT SCORED
+            
+            {tx("HARDWARE TRADE-OFFS · NOT SCORED")}
           </div>
           {scores.tuning.advisories.map((a, i) => (
             <div key={i} className={styles.advisory}>{a}</div>

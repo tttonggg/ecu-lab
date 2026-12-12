@@ -16,6 +16,7 @@ import React from 'react';
 
 import { Surface3D, readSurface } from './Surface3D.jsx';
 import styles from './surface.module.css';
+import { tx } from '../../i18n.js';
 
 /** The last full-throttle pull's points, or null. Provided by EcuLab. */
 export const PullTraceContext = React.createContext(/** @type {object[]|null} */ (null));
@@ -46,7 +47,7 @@ export function useTableView() {
 export function ViewToggle({ mode, onChange }) {
   return (
     <div className={styles.toggle} role="group" aria-label="Show as">
-      <button type="button" aria-pressed={mode === 'table'} onClick={() => onChange('table')}>Table</button>
+      <button type="button" aria-pressed={mode === 'table'} onClick={() => onChange('table')}>{tx("Table")}</button>
       <button type="button" aria-pressed={mode === '3d'} onClick={() => onChange('3d')}>3-D</button>
     </div>
   );
@@ -115,19 +116,21 @@ export function TableSurface({ x, y, z, lo, hi, xLabel, yLabel, unit = '', decim
             <dl className={styles.read}>
               <div><dt>{xLabel}</dt><dd>{Math.round(cur.x)}</dd></div>
               <div><dt>{yLabel}</dt><dd>{Math.round(cur.y * 10) / 10}</dd></div>
-              <div className={styles.key}><dt>This table gives</dt><dd>{fmt(readSurface(x, y, z, cur.x, cur.y))} {unit}</dd></div>
+              <div className={styles.key}><dt>{tx("This table gives")}</dt><dd>{fmt(readSurface(x, y, z, cur.x, cur.y))} {unit}</dd></div>
               {commanded && Number.isFinite(commanded.read(cur.p)) && (
                 <div><dt>{commanded.label}</dt><dd>{fmt(commanded.read(cur.p))} {unit}</dd></div>
               )}
             </dl>
           ) : (
             <p className={styles.note}>
-              Plays a full-throttle dyno pull of this engine on the current tune, the same physics as the DYNO tab, and shows where it reads this table at each moment.
+              
+              {tx("Plays a full-throttle dyno pull of this engine on the current tune, the same physics as the DYNO tab, and shows where it reads this table at each moment.")}
             </p>
           )}
           {cur && (
             <p className={styles.note}>
-              Between breakpoints the ECU blends the four nearest cells; the dot sits on that blend.
+              
+              {tx("Between breakpoints the ECU blends the four nearest cells; the dot sits on that blend.")}
               {commanded ? ' The final command also includes the ECU\'s corrections, which is why it can differ from the table.' : ''}
             </p>
           )}

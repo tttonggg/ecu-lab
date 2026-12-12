@@ -20,6 +20,7 @@ import { LOAD, RPM } from '../../sim/index.js';
 import { Button } from '../primitives/Button.jsx';
 import { Seg } from '../primitives/Seg.jsx';
 import { T } from '../theme.js';
+import { tx } from '../i18n.js';
 
 /**
  * @param {object} props
@@ -56,12 +57,13 @@ export function SelectModeBar({ rangeMode, setRangeMode, setSelection, diffView,
           <Button
             variant="quiet" size="sm"
             onClick={() => setSelection({ type: 'range', r1: 0, c1: 0, r2: dims.rows - 1, c2: dims.cols - 1 })}
-          >ALL</Button>
+          >{tx("ALL")}</Button>
         </div>
       </div>
       {diffView && (
         <div style={{ fontSize: 10.5, color: T.ink2, marginBottom: 6 }}>
-          Change since this calibration was loaded · <span style={{ color: T.violet }}>violet up</span> · <span style={{ color: T.cyan }}>cyan down</span>
+          
+          {tx("Change since this calibration was loaded ·")} <span style={{ color: T.violet }}>{tx("violet up")}</span> · <span style={{ color: T.cyan }}>{tx("cyan down")}</span>
         </div>
       )}
     </>

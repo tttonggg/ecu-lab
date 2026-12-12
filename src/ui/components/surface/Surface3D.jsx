@@ -14,6 +14,7 @@ import React from 'react';
 import { heat, shadowAlpha, T } from '../../theme.js';
 
 import styles from './surface.module.css';
+import { tf, tx } from '../../i18n.js';
 
 /** Where v falls on an ascending axis, as a fractional index (clamped to the ends). */
 export function fracIndex(axis, v) {
@@ -119,7 +120,10 @@ export function Surface3D({ x, y, z, lo, hi, xLabel, yLabel, unit = '', title, t
         style={{ height }}
         tabIndex={0}
         role="img"
-        aria-label={`3-D view of ${title}: ${xLabel} ${x[0]} to ${x[x.length - 1]} across, ${yLabel} ${y[0]} to ${y[y.length - 1]} deep, values ${vmin.toFixed(decimals)} to ${vmax.toFixed(decimals)} ${unit}. Drag or use the arrow keys to turn it.`}
+        aria-label={tf('3-D view of {title}: {xLabel} {x0} to {x1} across, {yLabel} {y0} to {y1} deep, values {vmin} to {vmax} {unit}. Drag or use the arrow keys to turn it.', {
+          title, xLabel, x0: x[0], x1: x[x.length - 1], yLabel, y0: y[0], y1: y[y.length - 1],
+          vmin: vmin.toFixed(decimals), vmax: vmax.toFixed(decimals), unit,
+        })}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -127,7 +131,7 @@ export function Surface3D({ x, y, z, lo, hi, xLabel, yLabel, unit = '', title, t
         onDoubleClick={() => setView(DEFAULT_VIEW)}
         onKeyDown={onKey}
       />
-      <div className={styles.hint}>Drag to turn · double-click to reset</div>
+      <div className={styles.hint}>{tx("Drag to turn · double-click to reset")}</div>
     </div>
   );
 }

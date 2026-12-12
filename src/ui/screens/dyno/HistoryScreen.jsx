@@ -25,6 +25,7 @@ import { sparklinePath } from '../../state/runLog.js';
 import { useRoadTest, useSession } from '../../state/StoreProvider.jsx';
 
 import styles from './HistoryScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /** Sparkline box, in the same user units the CSS sizes it in. */
 const SPARK_W = 84;
@@ -87,9 +88,10 @@ export function HistoryScreen() {
   if (runs.length === 0) {
     return (
       <>
-        <Eyebrow icon={History}>Run History</Eyebrow>
+        <Eyebrow icon={History}>{tx("Run History")}</Eyebrow>
         <div className={styles.empty}>
-          No pulls yet. Run a dyno pull and it lands here, with every pull after it.
+          
+          {tx("No pulls yet. Run a dyno pull and it lands here, with every pull after it.")}
         </div>
       </>
     );
@@ -97,7 +99,7 @@ export function HistoryScreen() {
 
   return (
     <>
-      <Eyebrow icon={History}>Run History</Eyebrow>
+      <Eyebrow icon={History}>{tx("Run History")}</Eyebrow>
       <ul className={styles.list}>
         {rows.map(({ run, prev, tone, changed, pinned, deltaText, when, spark }) => (
           <li key={run.id} className={styles.row} data-pinned={pinned}>

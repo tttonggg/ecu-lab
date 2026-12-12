@@ -12,6 +12,7 @@ import { Seg } from '../primitives/Seg.jsx';
 import { T } from '../theme.js';
 import { layoutSwitch } from '../state/layoutSwitch.js';
 import { useBuild, useSession, useTune } from '../state/StoreProvider.jsx';
+import { tf, tx } from '../i18n.js';
 
 /** @returns {React.ReactElement|null} */
 export function LayoutSwitch() {
@@ -28,19 +29,30 @@ export function LayoutSwitch() {
   ];
   return (
     <div data-testid="layout-switch" style={{ margin: '4px 0 10px' }}>
-      <div style={{ fontSize: 9.5, letterSpacing: 1, color: T.ink2, fontWeight: 800, marginBottom: 5 }}>TABLE LAYOUT</div>
+      <div className="th-eyebrow" style={{ fontSize: 9.5, letterSpacing: 1, color: T.ink2, fontWeight: 800, marginBottom: 5 }}>{tx("TABLE LAYOUT")}</div>
       <Seg
         label="Table layout"
         options={options}
         value={active.id === 'game' ? '' : active.id}
         onChange={(id) => dispatch(/** @type {any} */ (layoutSwitch({ build, tune }, String(id))))}
       />
-      <div style={{ fontSize: 11, color: T.ink2, marginTop: 6, lineHeight: 1.5 }}>
+      <div className="th-note" style={{ fontSize: 11, color: T.ink2, marginTop: 6, lineHeight: 1.5 }}>
         {active.id === 'engine'
-          ? <>{active.ve.rpm.length} RPM × {active.ve.load.length} load breakpoints, from {active.ve.rpm[0]} to {active.ve.rpm[active.ve.rpm.length - 1].toLocaleString('en-US')} RPM and {active.ve.load[active.ve.load.length - 1]} to {active.ve.load[0]} kPa: the range this engine runs, at the depth of a typical standalone or factory computer. They follow the build: raise the limiter or the boost and the axes grow with it.</>
+          ? tf('{rpmN} RPM × {loadN} load breakpoints, from {rpmLo} to {rpmHi} RPM and {kpaLo} to {kpaHi} kPa: the range this engine runs, at the depth of a typical standalone or factory computer. They follow the build: raise the limiter or the boost and the axes grow with it.', {
+            rpmN: active.ve.rpm.length,
+            loadN: active.ve.load.length,
+            rpmLo: active.ve.rpm[0],
+            rpmHi: active.ve.rpm[active.ve.rpm.length - 1].toLocaleString('en-US'),
+            kpaLo: active.ve.load[active.ve.load.length - 1],
+            kpaHi: active.ve.load[0],
+          })
           : active.id === 'game'
-            ? <>On the old 8 × 6 grid. Switch to tables sized to this engine.</>
-            : <>{active.label.replace(/^[^(]*\(|\)$/g, '')}: the breakpoints of {active.ecu}, read from its own calibrations. {active.note}</>}
+            ? tx("On the old 8 × 6 grid. Switch to tables sized to this engine.")
+            : tf('{name}: the breakpoints of {ecu}, read from its own calibrations. {note}', {
+              name: tx(active.label.replace(/^[^(]*\(|\)$/g, '')),
+              ecu: tx(active.ecu),
+              note: tx(active.note),
+            })}
       </div>
     </div>
   );

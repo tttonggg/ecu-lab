@@ -26,6 +26,7 @@ import { ACTIONS } from '../../state/reducer.js';
 import { useTune } from '../../state/StoreProvider.jsx';
 
 import styles from './SparkScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /** @typedef {import('../../components/TuningGrid.jsx').Selection} Selection */
 
@@ -73,10 +74,10 @@ export function SparkScreen({ calAdvice, children }) {
       <div className={styles.wrap}>
         <div className={styles.main}>
           <div className={styles.gridHead}>
-            <Eyebrow icon={Zap}>Ignition Timing</Eyebrow>
+            <Eyebrow icon={Zap}>{tx("Ignition Timing")}</Eyebrow>
             <UndoControls />
           </div>
-          <div className={styles.intro}>Degrees of spark advance before top dead center (° BTDC).</div>
+          <div className={styles.intro}>{tx("Degrees of spark advance before top dead center (° BTDC).")}</div>
           <LayoutSwitch />
           <SelectModeBar rangeMode={rangeMode} setRangeMode={setRangeMode} setSelection={setSelection} diffView={diffView} setDiffView={setDiffView} dims={dims} />
           <GridOrSurface data={timing} min={SPARK_MIN_DEG} max={SPARK_MAX_DEG} decimals={0} unit="°" title="Ignition timing" commanded={{ label: 'Spark the ECU commanded', read: (p) => p.commandedTiming }} axes={axes}>
@@ -84,14 +85,16 @@ export function SparkScreen({ calAdvice, children }) {
           </GridOrSurface>
 
           <ExpandableInfo title="Why the app never rewrites your spark or fuel tables">
-            The VE table can be corrected straight from logs because volumetric efficiency is a <b className={styles.emInk}>measurement of the hardware</b> — swap a cam and a tuner re-logs airflow, and the wideband says how far each cell was off. Even so, the app shows you the working and waits for you to apply it.
-            <br /><br />Spark and fuel are different: they are <b className={styles.emInk}>your calibration</b>, a set of judgement calls about how much risk to take for how much power. A real ECU does not retune itself when you bolt on a turbo — it keeps running the old numbers into the new hardware, which is exactly how engines get hurt.
-            <br /><br />So the app tells you what the hardware will now tolerate, and leaves the editing to you. That gap between "what the engine can take" and "what your table asks for" is the entire job.
+            
+            {tx("The VE table can be corrected straight from logs because volumetric efficiency is a")} <b className={styles.emInk}>{tx("measurement of the hardware")}</b>  {tx("— swap a cam and a tuner re-logs airflow, and the wideband says how far each cell was off. Even so, the app shows you the working and waits for you to apply it.")}
+            <br /><br />{tx("Spark and fuel are different: they are")} <b className={styles.emInk}>{tx("your calibration")}</b>{tx(", a set of judgement calls about how much risk to take for how much power. A real ECU does not retune itself when you bolt on a turbo — it keeps running the old numbers into the new hardware, which is exactly how engines get hurt.")}
+            <br /><br />{tx("So the app tells you what the hardware will now tolerate, and leaves the editing to you. That gap between \"what the engine can take\" and \"what your table asks for\" is the entire job.")}
           </ExpandableInfo>
 
           <ExpandableInfo title="Why timing has a sweet spot (MBT)">
-            Combustion is not instant — the flame front takes time to burn through the mixture. Timing decides when the burn starts so peak cylinder pressure lands just after top dead center, where it does useful work. Advance too far and pressure peaks before the piston is ready, fighting the crank and risking knock; retard too far and you are burning fuel after the piston has already started down, wasting it as heat. MBT is the least advance that still makes the best torque — past it, more advance buys almost nothing, only risk.
-            <br /><br /><b className={styles.emInk}>As a beginner:</b> nudge one cell 1-2° at a time, run a pull, and read the log. If it comes back clean with no knock event, you probably still have room. If you see a knock warning, that cell is your new ceiling — back off to what the log suggests and move on.
+            
+            {tx("Combustion is not instant — the flame front takes time to burn through the mixture. Timing decides when the burn starts so peak cylinder pressure lands just after top dead center, where it does useful work. Advance too far and pressure peaks before the piston is ready, fighting the crank and risking knock; retard too far and you are burning fuel after the piston has already started down, wasting it as heat. MBT is the least advance that still makes the best torque — past it, more advance buys almost nothing, only risk.")}
+            <br /><br /><b className={styles.emInk}>{tx("As a beginner:")}</b>  {tx("nudge one cell 1-2° at a time, run a pull, and read the log. If it comes back clean with no knock event, you probably still have room. If you see a knock warning, that cell is your new ceiling — back off to what the log suggests and move on.")}
           </ExpandableInfo>
           {children}
         </div>

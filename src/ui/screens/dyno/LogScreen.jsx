@@ -17,6 +17,7 @@ import { fixLinks } from '../../components/fixLinks.js';
 import { fixStep, inFixOrder } from '../../components/fixOrder.js';
 
 import styles from './LogScreen.module.css';
+import { tf, tx } from '../../i18n.js';
 
 /**
  * @param {object} props
@@ -44,17 +45,23 @@ export function LogScreen({ flagged = [] }) {
 
   return (
     <>
-      <Eyebrow icon={AlertTriangle}>Pull Log</Eyebrow>
+      <Eyebrow icon={AlertTriangle}>{tx("Pull Log")}</Eyebrow>
       {result.events.length === 0 ? (
         <div className={styles.clean}>
-          Clean pull — no knock, fueling, or trim issues across the sweep.
+          
+          {tx("Clean pull — no knock, fueling, or trim issues across the sweep.")}
           {flagged.length > 0 && (() => {
             const loads = [...new Set(flagged.map((c) => LOAD[c.ri]))].sort((a, b) => b - a);
             return (
               <div className={styles.cleanNote} data-testid="log-flagged-elsewhere">
-                This pull ran at {result.loadKpa ?? session.loadKpa} kPa. TUNE still flags {flagged.length} spark cell{flagged.length === 1 ? '' : 's'} past
-                the knock limit at {loads.join(' and ')} kPa, which a pull at that load will test.{' '}
-                {fixLinks('TUNE › SPARK').map((l) => <a key={l.href} href={l.href} className={styles.eventLink}>{l.label}</a>)}
+                {tf(flagged.length === 1
+                  ? 'This pull ran at {kpa} kPa. TUNE still flags {n} spark cell past the knock limit at {loads} kPa, which a pull at that load will test.'
+                  : 'This pull ran at {kpa} kPa. TUNE still flags {n} spark cells past the knock limit at {loads} kPa, which a pull at that load will test.', {
+                  kpa: result.loadKpa ?? session.loadKpa,
+                  n: flagged.length,
+                  loads: loads.join(' and '),
+                })}{' '}
+                {fixLinks('TUNE › SPARK').map((l) => <a key={l.href} href={l.href} className={styles.eventLink}>{tx(l.label)}</a>)}
               </div>
             );
           })()}
@@ -63,7 +70,8 @@ export function LogScreen({ flagged = [] }) {
         <div className={styles.events}>
           {result.events.length > 1 && (
             <div className={styles.order} data-testid="log-order">
-              Listed in the order a tuner fixes them: setup, then fuel, then spark, then boost. Each step changes what the next one reads, so fix the top entry and pull again.
+              
+              {tx("Listed in the order a tuner fixes them: setup, then fuel, then spark, then boost. Each step changes what the next one reads, so fix the top entry and pull again.")}
             </div>
           )}
           {inFixOrder(result.events).map((e, i) => {
@@ -87,21 +95,21 @@ export function LogScreen({ flagged = [] }) {
                   <div className={styles.eventTitle}>
                     <AlertTriangle size={14} className={styles.eventIcon} />
                     <span>
-                      <span className={styles.eventStep} data-step={step.id}>{step.index} · {step.label}</span>
+                      <span className={styles.eventStep} data-step={step.id}>{step.index} · {tx(step.label)}</span>
                       {e.msg}
                     </span>
                   </div>
                   {e.impact != null && <span className={styles.eventImpact}>-{e.impact}</span>}
                 </div>
-                {e.cause && <div className={styles.eventCause} data-tour="log-why"><b className={styles.eventLabel}>Why: </b>{e.cause}</div>}
-                {e.fix && <div className={styles.eventFix} data-tour="log-try"><b className={styles.eventLabel}>Try: </b>{e.fix}</div>}
+                {e.cause && <div className={styles.eventCause} data-tour="log-why"><b className={styles.eventLabel}>{tx("Why:")} </b>{e.cause}</div>}
+                {e.fix && <div className={styles.eventFix} data-tour="log-try"><b className={styles.eventLabel}>{tx("Try:")} </b>{e.fix}</div>}
                 {/* Crosslinks: the screens the fix names, one tap away rather than found
                     by name. */}
                 {fixLinks(e.fix).length > 0 && (
                   <div className={styles.eventLinks} data-tour="log-links">
                     {fixLinks(e.fix).map((l) => (
                       <a key={l.href} href={l.href} className={styles.eventLink}>
-                        {l.label}<ArrowUpRight size={12} aria-hidden="true" />
+                        {tx(l.label)}<ArrowUpRight size={12} aria-hidden="true" />
                       </a>
                     ))}
                   </div>

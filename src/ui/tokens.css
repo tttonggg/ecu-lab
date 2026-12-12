@@ -41,7 +41,7 @@
   --violet-bg: #1d1a33;
 
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --acc-rgb: 76, 158, 255;
   --shadow-rgb: 0, 0, 0;

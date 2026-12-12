@@ -5,6 +5,7 @@
  * another.
  */
 
+import { tf, tx } from '../i18n.js';
 import { EQUIPMENT, MILESTONES, STARTING_PAGES, STARTING_SECTIONS, TRAINING } from './catalog.js';
 import { customerCar } from './cars.js';
 import { dayOffers } from './generate.js';
@@ -172,14 +173,14 @@ export const trainingFor = (id, kind = 'page') => TRAINING.find((t) => (kind ===
  */
 export function blockers(c, job) {
   const out = [];
-  if (c.rep < job.minRep) out.push(`Reputation ${job.minRep} (you have ${c.rep})`);
+  if (c.rep < job.minRep) out.push(tf('Reputation {need} (you have {have})', { need: job.minRep, have: c.rep }));
   for (const t of job.needs.training ?? []) {
-    if (!c.trained.includes(t)) out.push(`${TRAINING.find((x) => x.id === t)?.title ?? t} training`);
+    if (!c.trained.includes(t)) out.push(tf('{title} training', { title: tx(TRAINING.find((x) => x.id === t)?.title ?? t) }));
   }
   for (const e of job.needs.equipment ?? []) {
-    if (!c.owned.includes(e)) out.push(EQUIPMENT.find((x) => x.id === e)?.title ?? e);
+    if (!c.owned.includes(e)) out.push(tx(EQUIPMENT.find((x) => x.id === e)?.title ?? e));
   }
-  if (c.lifts.length >= capacity(c)) out.push('A free lift');
+  if (c.lifts.length >= capacity(c)) out.push(tx('A free lift'));
   return out;
 }
 
@@ -254,7 +255,11 @@ export function deliver(c, jobId, v, extra = {}) {
     history: [{ day: c.day, jobId, verdict: v.verdict, paid, repChange: v.rep, boosted: !!extra.boosted, built: !!job.build && v.verdict === 'pass', peakHp: Math.round(v.peakHp) }, ...c.history].slice(0, 60),
     last: {
       jobId, verdict: v.verdict, paid, repChange: v.rep, repair: v.repair, line: v.line, leaves,
-      results: v.results.map((x) => ({ label: x.check.label, kind: x.check.kind, type: x.check.type, pass: x.pass, measured: x.measured })),
+      results: v.results.map((x) => ({
+        label: x.check.label,
+        ...(x.check.labelKey ? { labelKey: x.check.labelKey, labelVars: x.check.labelVars } : {}),
+        kind: x.check.kind, type: x.check.type, pass: x.pass, measured: x.measured,
+      })),
       seq: (c.last?.seq ?? 0) + 1,
     },
   };
@@ -285,12 +290,12 @@ export function giveUp(c, jobId) {
  */
 export function cannotBuy(c, id) {
   const item = EQUIPMENT.find((x) => x.id === id);
-  if (!item) return 'Unknown item';
-  if (c.owned.includes(id)) return 'Owned';
-  if (c.rep < item.rep) return `Reputation ${item.rep} (you have ${c.rep})`;
+  if (!item) return tx('Unknown item');
+  if (c.owned.includes(id)) return tx('Owned');
+  if (c.rep < item.rep) return tf('Reputation {need} (you have {have})', { need: item.rep, have: c.rep });
   const missing = (item.requires ?? []).filter((r) => !c.owned.includes(r));
-  if (missing.length) return `Needs ${missing.map((r) => EQUIPMENT.find((x) => x.id === r)?.title).join(', ')}`;
-  if (c.money < item.price) return `$${(item.price - c.money).toLocaleString('en-US')} short`;
+  if (missing.length) return tf('Needs {items}', { items: missing.map((r) => tx(EQUIPMENT.find((x) => x.id === r)?.title)).join(', ') });
+  if (c.money < item.price) return tf('${amount} short', { amount: (item.price - c.money).toLocaleString('en-US') });
   return null;
 }
 
@@ -308,12 +313,12 @@ export function buy(c, id) {
  */
 export function cannotTrain(c, id) {
   const t = TRAINING.find((x) => x.id === id);
-  if (!t) return 'Unknown course';
-  if (c.trained.includes(id)) return 'Completed';
-  if (c.rep < t.rep) return `Reputation ${t.rep} (you have ${c.rep})`;
+  if (!t) return tx('Unknown course');
+  if (c.trained.includes(id)) return tx('Completed');
+  if (c.rep < t.rep) return tf('Reputation {need} (you have {have})', { need: t.rep, have: c.rep });
   const missing = (t.requires ?? []).filter((r) => !c.trained.includes(r));
-  if (missing.length) return `After ${missing.map((r) => TRAINING.find((x) => x.id === r)?.title).join(', ')}`;
-  if (c.money < t.price) return `$${(t.price - c.money).toLocaleString('en-US')} short`;
+  if (missing.length) return tf('After {courses}', { courses: missing.map((r) => tx(TRAINING.find((x) => x.id === r)?.title)).join(', ') });
+  if (c.money < t.price) return tf('${amount} short', { amount: (t.price - c.money).toLocaleString('en-US') });
   return null;
 }
 
