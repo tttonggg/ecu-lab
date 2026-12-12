@@ -15,6 +15,7 @@ import { shop as P } from '../tokens.js';
 import { jobById } from './jobs.js';
 import { capacity } from './shop.js';
 import styles from './ShopScene.module.css';
+import { tx } from '../i18n.js';
 
 const FLOOR = 262;
 /** Where each bay's car sits, left edge. */
@@ -102,9 +103,9 @@ export function ShopScene({ career, arriving = null, departing = null, speech = 
         <rect x="170" y="40" width={width - 185} height={FLOOR - 40} fill="var(--panel)" stroke="var(--line-hi)" strokeWidth="2" />
         <rect x="170" y="28" width={width - 185} height="14" fill={P.fascia} />
         {owned.has('sign') ? (
-          <text x={170 + (width - 185) / 2} y="23" textAnchor="middle" className={styles.neon} fill={P.neon} style={{ filter: `drop-shadow(0 0 4px ${P.neon})` }}>TUNING</text>
+          <text x={170 + (width - 185) / 2} y="23" textAnchor="middle" className={styles.neon} fill={P.neon} style={{ filter: `drop-shadow(0 0 4px ${P.neon})` }}>{tx("TUNING")}</text>
         ) : (
-          <text x={170 + (width - 185) / 2} y="23" textAnchor="middle" className={styles.plainSign}>tuning shop</text>
+          <text x={170 + (width - 185) / 2} y="23" textAnchor="middle" className={styles.plainSign}>{tx("tuning shop")}</text>
         )}
         {/* Roll-up door opening and its rolled-up door. */}
         <rect x="166" y="96" width="10" height={FLOOR - 96} fill={P.fixture} />
@@ -116,7 +117,7 @@ export function ShopScene({ career, arriving = null, departing = null, speech = 
         {/* Bays and lifts. */}
         <Lift x={BAY_X[0]} up={workingBay === 0} />
         {bays >= 2 ? <Lift x={BAY_X[1]} up={workingBay === 1} /> : (
-          <text x={BAY_X[1] + 94} y={FLOOR - 60} textAnchor="middle" className={styles.hint}>room for a second lift</text>
+          <text x={BAY_X[1] + 94} y={FLOOR - 60} textAnchor="middle" className={styles.hint}>{tx("room for a second lift")}</text>
         )}
         {owned.has('expansion') && <Lift x={BAY_X[2]} up={workingBay === 2} />}
         {/* The dyno: rollers in the floor of bay one, and the cooling fan. */}

@@ -19,6 +19,7 @@ import { Panel } from '../../primitives/Panel.jsx';
 import { useSession } from '../../state/StoreProvider.jsx';
 
 import styles from './HealthScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * @param {object} props
@@ -46,7 +47,7 @@ export function HealthScreen({ active, onToggle, overallHealth, needsMafRecal })
           <Bar label="VALVES · lean-under-boost heat" value={health.valve} />
         </div>
       </Panel>
-      {needsMafRecal && <Note tone="warn">Your intake and/or turbo plumbing changed the MAF reading — head to <b>FUEL</b> to rescale it before your next pull.</Note>}
+      {needsMafRecal && <Note tone="warn">{tx("Your intake and/or turbo plumbing changed the MAF reading — head to")} <b>{tx("FUEL")}</b>  {tx("to rescale it before your next pull.")}</Note>}
     </BuildSection>
   );
 }

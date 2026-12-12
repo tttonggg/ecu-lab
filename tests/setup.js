@@ -20,7 +20,14 @@
 
 import { beforeEach } from 'vitest';
 
+import { setLocale } from '../src/ui/i18n.js';
+
+// The app boots in Thai. Assertions in this suite name the English source strings,
+// so the locale is English before any test renders.
+setLocale('en');
+
 beforeEach(() => {
+  setLocale('en');
   if (typeof window === 'undefined') return;
   // Assigning the empty string removes the fragment entirely (per the HTML spec's
   // Location#hash setter), which is what `parseRoute` reads as the start screen.

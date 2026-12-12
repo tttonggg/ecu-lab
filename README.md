@@ -17,6 +17,9 @@ and run a quarter mile with it.
 
 It is a teaching tool, not a game with a horsepower slider.
 
+This fork opens in Thai. The simulation matches [ECU Lab](https://github.com/DNiev/ecu-lab).
+English stays the source language: **EN** on the status strip switches the screen back.
+
 Three ways in: **SANDBOX** is free play; **TUTORIAL** is five minutes on the basics, with
 the full Tuning Course under HOME › Learn; **CAREER** is a tuning shop of your own.
 Customers bring cars with real faults and describe what the car does, never what is wrong

@@ -43,6 +43,7 @@ import { useSession, useTune } from '../../state/StoreProvider.jsx';
 import { DragStrip } from './DragStrip.jsx';
 
 import styles from './DragScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * Everything a time slip actually depends on, as one comparable string.
@@ -103,17 +104,17 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
 
   return (
     <>
-      <Eyebrow icon={Flag}>Drag Strip</Eyebrow>
+      <Eyebrow icon={Flag}>{tx("Drag Strip")}</Eyebrow>
       <p className={styles.intro}>
-        A torque curve is only half of acceleration. Gearing, tyre size, grip, weight transfer and
-        aerodynamic drag decide what actually reaches the road — which is why the powerband&apos;s
+        
+        {tx("A torque curve is only half of acceleration. Gearing, tyre size, grip, weight transfer and aerodynamic drag decide what actually reaches the road — which is why the powerband's")}
         {' '}<i>shape</i> matters here and not just its peak.
       </p>
 
       {!result ? (
         <Note tone="warn">
-          Run a dyno pull first — there is no torque curve to drive with until the engine has been
-          measured.
+          
+          {tx("Run a dyno pull first — there is no torque curve to drive with until the engine has been measured.")}
         </Note>
       ) : (
         <>
@@ -128,12 +129,11 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
 
           {dragResult && !dragRunning && (
             <Panel className={styles.slip}>
-              <div className={styles.slipTitle}>TIME SLIP</div>
+              <div className={styles.slipTitle}>{tx("TIME SLIP")}</div>
               {stale && (
                 <Note tone="warn">
-                  These are the last run&apos;s numbers, from before your latest change. The car
-                  below is not the car that ran them — run it again to see what the change was
-                  worth.
+                  
+                  {tx("These are the last run's numbers, from before your latest change. The car below is not the car that ran them — run it again to see what the change was worth.")}
                 </Note>
               )}
               {dragResult.finished ? (
@@ -155,25 +155,19 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
               ) : (
                 <Note tone="warn">
                   The car never reached the stripe. With {result.peakHp} whp against{' '}
-                  {Math.round(car.massKg)} kg it either has too little torque to overcome drag and
-                  rolling resistance, or it spent the whole run spinning its tyres. Check the
-                  wheelspin note below, then look at gearing.
+                  {Math.round(car.massKg)}  {tx("kg it either has too little torque to overcome drag and rolling resistance, or it spent the whole run spinning its tyres. Check the wheelspin note below, then look at gearing.")}
                 </Note>
               )}
               {dragResult.wheelspun && (
                 <Note tone="warn">
-                  Wheelspin off the line. The engine asked for more force than μ×N allowed, and
-                  everything past that limit went into turning the tyres instead of the car. More
-                  grip, more static weight over the driven axle, a taller first gear, or all-wheel
-                  drive.
+                  
+                  {tx("Wheelspin off the line. The engine asked for more force than μ×N allowed, and everything past that limit went into turning the tyres instead of the car. More grip, more static weight over the driven axle, a taller first gear, or all-wheel drive.")}
                 </Note>
               )}
               <p className={styles.slipRead}>
-                Read it in two halves. <b className={styles.em}>Trap speed</b> is a measure of power
-                against drag, because at the far end aerodynamic resistance dominates and only
-                sustained power holds speed against it. <b className={styles.em}>Sixty-foot time</b>{' '}
-                is a measure of traction and launch. If the trap is high but the ET poor, the answer
-                is grip and gearing, not more boost.
+                Read it in two halves. <b className={styles.em}>{tx("Trap speed")}</b>  {tx("is a measure of power against drag, because at the far end aerodynamic resistance dominates and only sustained power holds speed against it.")} <b className={styles.em}>{tx("Sixty-foot time")}</b>{' '}
+                
+                {tx("is a measure of traction and launch. If the trap is high but the ET poor, the answer is grip and gearing, not more boost.")}
               </p>
             </Panel>
           )}
@@ -203,11 +197,12 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
             </div>
 
             <ExpandableInfo title="Why the same engine is not the same car">
-              Nothing here is a handicap number — every figure is a term in an equation that is already running.
-              <br /><br /><b className={styles.em}>Mass</b> divides straight into acceleration (a = F ÷ m). On top of the car's own mass, the engine and gearbox have to be spun up through the gearing, which acts like extra weight — most of all in first, where the ratio is highest.
-              <br /><br /><b className={styles.em}>Cd × frontal area</b> is drag, and it grows with the square of speed. Almost nothing at the line, everything at the trap — which is why a van gives up far more trap speed than ET against a coupe.
-              <br /><br /><b className={styles.em}>Centre of gravity height and wheelbase</b> set weight transfer, ΔN = m·a·h ÷ L. A tall van transfers more load rearward than a low supercar, which genuinely helps it hook up — one of the few things working in its favour.
-              <br /><br /><b className={styles.em}>Static rear weight</b> is how much grip you start with before any transfer at all. A mid-engined supercar begins with 57% over the driven axle; a pickup has 38%.
+              
+              {tx("Nothing here is a handicap number — every figure is a term in an equation that is already running.")}
+              <br /><br /><b className={styles.em}>{tx("Mass")}</b>  {tx("divides straight into acceleration (a = F ÷ m). On top of the car's own mass, the engine and gearbox have to be spun up through the gearing, which acts like extra weight — most of all in first, where the ratio is highest.")}
+              <br /><br /><b className={styles.em}>{tx("Cd × frontal area")}</b>  {tx("is drag, and it grows with the square of speed. Almost nothing at the line, everything at the trap — which is why a van gives up far more trap speed than ET against a coupe.")}
+              <br /><br /><b className={styles.em}>{tx("Centre of gravity height and wheelbase")}</b>  {tx("set weight transfer, ΔN = m·a·h ÷ L. A tall van transfers more load rearward than a low supercar, which genuinely helps it hook up — one of the few things working in its favour.")}
+              <br /><br /><b className={styles.em}>{tx("Static rear weight")}</b>  {tx("is how much grip you start with before any transfer at all. A mid-engined supercar begins with 57% over the driven axle; a pickup has 38%.")}
             </ExpandableInfo>
           </BuildSection>
 
@@ -216,7 +211,7 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
             icon={Settings} label="Gearbox"
             sub={`${car.gearCount}-speed ${box.label} · ${car.finalDrive.toFixed(2)} final`}
           >
-            <div className={styles.label}>Transmission</div>
+            <div className={styles.label}>{tx("Transmission")}</div>
             <Seg
               label="Transmission"
               options={GEARBOX_OPTS.map((o, i) => ({ label: o.label, id: i }))}
@@ -237,7 +232,7 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
               aria-label="Final drive ratio" className={styles.slider}
               onChange={(e) => setCar({ finalDrive: Number(e.target.value) })}
             />
-            <div className={styles.note}>Numerically higher multiplies torque but runs out of road speed sooner.</div>
+            <div className={styles.note}>{tx("Numerically higher multiplies torque but runs out of road speed sooner.")}</div>
 
             <div className={styles.label}>First gear: {car.gears[0].toFixed(2)}:1</div>
             <input
@@ -251,20 +246,21 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
             />
 
             <Panel tight className={styles.gearing}>
-              <div className={styles.gearingTitle}>WHAT THIS GEARING DOES</div>
-              <div>First gear multiplies torque <span className={styles.figure}>{firstMult.toFixed(1)}×</span></div>
-              <div>Top gear multiplies torque <span className={styles.figure}>{(topGear * car.finalDrive).toFixed(2)}×</span></div>
-              <div>Redline in first is <span className={styles.figure}>{(roadSpeedMs(engineDerived.redline, car.gears[0], car) * MPH_PER_MS).toFixed(0)} mph</span></div>
-              <div>Redline in top is <span className={styles.figure}>{(roadSpeedMs(engineDerived.redline, topGear, car) * MPH_PER_MS).toFixed(0)} mph</span></div>
+              <div className={styles.gearingTitle}>{tx("WHAT THIS GEARING DOES")}</div>
+              <div>{tx("First gear multiplies torque")} <span className={styles.figure}>{firstMult.toFixed(1)}×</span></div>
+              <div>{tx("Top gear multiplies torque")} <span className={styles.figure}>{(topGear * car.finalDrive).toFixed(2)}×</span></div>
+              <div>{tx("Redline in first is")} <span className={styles.figure}>{(roadSpeedMs(engineDerived.redline, car.gears[0], car) * MPH_PER_MS).toFixed(0)} mph</span></div>
+              <div>{tx("Redline in top is")} <span className={styles.figure}>{(roadSpeedMs(engineDerived.redline, topGear, car) * MPH_PER_MS).toFixed(0)} mph</span></div>
             </Panel>
 
             <ExpandableInfo title="How gearing multiplies torque">
-              Every gear is a torque multiplier and a speed divider by exactly the same factor:
-              <br /><br /><span className={styles.formula}>wheelTorque = engineTorque × gearRatio × finalDrive</span><br />
-              <span className={styles.formula}>force = wheelTorque ÷ tyreRadius</span>
-              <br /><br />So this box multiplies engine torque {firstMult.toFixed(1)}× in first before it reaches the tyre. That is why first gear lights the tyres and top gear cannot — the engine has not changed, the multiplication has.
-              <br /><br />The cost is exact and unavoidable: the same ratio divides road speed by the same {firstMult.toFixed(1)}×, so you run out of revs almost immediately. Gearing never creates energy; it trades force against speed. Choosing ratios is really choosing where in the rev range you spend your time, and the answer is: as near peak torque as you can, as often as you can.
-              <br /><br />There is a second cost that is easy to miss. The engine and gearbox have to be spun up as well as the car moved, and referred to the road that inertia scales with the <i>square</i> of the ratio — so a very short first gear carries a real weight penalty that a tall one does not.
+              
+              {tx("Every gear is a torque multiplier and a speed divider by exactly the same factor:")}
+              <br /><br /><span className={styles.formula}>{tx("wheelTorque = engineTorque × gearRatio × finalDrive")}</span><br />
+              <span className={styles.formula}>{tx("force = wheelTorque ÷ tyreRadius")}</span>
+              <br /><br />So this box multiplies engine torque {firstMult.toFixed(1)}{tx("× in first before it reaches the tyre. That is why first gear lights the tyres and top gear cannot — the engine has not changed, the multiplication has.")}
+              <br /><br />{tx("The cost is exact and unavoidable: the same ratio divides road speed by the same")} {firstMult.toFixed(1)}{tx("×, so you run out of revs almost immediately. Gearing never creates energy; it trades force against speed. Choosing ratios is really choosing where in the rev range you spend your time, and the answer is: as near peak torque as you can, as often as you can.")}
+              <br /><br />{tx("There is a second cost that is easy to miss. The engine and gearbox have to be spun up as well as the car moved, and referred to the road that inertia scales with the")} <i>square</i>  {tx("of the ratio — so a very short first gear carries a real weight penalty that a tall one does not.")}
             </ExpandableInfo>
           </BuildSection>
 
@@ -273,7 +269,7 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
             icon={Activity} label="Tyres &amp; Drive"
             sub={`${grip.label} · ${drive.label} · ${car.tireDiameterIn}in`}
           >
-            <div className={styles.label}>Grip level</div>
+            <div className={styles.label}>{tx("Grip level")}</div>
             <Seg
               label="Grip level" equal
               options={TIRE_GRIP.map((o, i) => ({ label: o.label, id: i }))}
@@ -283,7 +279,7 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
               {grip.note} — coefficient of friction μ = {grip.mu.toFixed(2)}
             </div>
 
-            <div className={styles.label}>Driven wheels</div>
+            <div className={styles.label}>{tx("Driven wheels")}</div>
             <Seg
               label="Driven wheels"
               options={DRIVETRAIN_OPTS.map((o, i) => ({ label: o.label, id: i }))}
@@ -297,15 +293,16 @@ export function DragScreen({ section, onToggle, result, engineDerived, onRun }) 
               aria-label="Tyre diameter in inches" className={styles.tyreSlider}
               onChange={(e) => setCar({ tireDiameterIn: Number(e.target.value) })}
             />
-            <div className={styles.note}>A taller tyre is a longer lever against the engine — it acts like a numerically lower final drive, and raises the speed reached at any given RPM.</div>
+            <div className={styles.note}>{tx("A taller tyre is a longer lever against the engine — it acts like a numerically lower final drive, and raises the speed reached at any given RPM.")}</div>
 
             <ExpandableInfo title="Why grip is a hard ceiling on acceleration">
-              However much torque you make, the tyre can only transmit what friction allows:
-              <br /><br /><span className={styles.formula}>F_max = μ × N</span>
-              <br /><br />μ is the coefficient of friction, N the load pressing the driven tyres onto the road. Typical values: street tyres 0.8–0.9, good summer tyres about 1.0, racing slicks 1.7–1.9, prepared drag surfaces higher again.
-              <br /><br />Divide by mass and μ is directly a ceiling on acceleration in g. At μ = 0.85 the very best possible is 0.85 g <i>if every kilogram sat on the driven wheels</i> — and on a rear-drive car only about 47% does at rest. Past that point, more power simply makes smoke.
-              <br /><br /><b className={styles.em}>Weight transfer is what rescues it.</b> Accelerating shifts load rearward by <span className={styles.formula}>ΔN = m × a × h ÷ L</span>, so grip grows with the very acceleration it enables. That is why a rear-drive car out-launches its static weight distribution, and why all-wheel drive wins anyway: it starts with all of it.
-              <br /><br />There is one more consequence worth noticing, because it surprises people. When the tyre is the limit, a = μ·g·f ÷ (1 − μ·h/L) — the mass cancels out entirely. Adding weight to a car that is already spinning its tyres does not slow the launch at all. It slows everything after it.
+              
+              {tx("However much torque you make, the tyre can only transmit what friction allows:")}
+              <br /><br /><span className={styles.formula}>{tx("F_max = μ × N")}</span>
+              <br /><br />{tx("μ is the coefficient of friction, N the load pressing the driven tyres onto the road. Typical values: street tyres 0.8–0.9, good summer tyres about 1.0, racing slicks 1.7–1.9, prepared drag surfaces higher again.")}
+              <br /><br />{tx("Divide by mass and μ is directly a ceiling on acceleration in g. At μ = 0.85 the very best possible is 0.85 g")} <i>{tx("if every kilogram sat on the driven wheels")}</i>  {tx("— and on a rear-drive car only about 47% does at rest. Past that point, more power simply makes smoke.")}
+              <br /><br /><b className={styles.em}>{tx("Weight transfer is what rescues it.")}</b>  {tx("Accelerating shifts load rearward by")} <span className={styles.formula}>ΔN = m × a × h ÷ L</span>{tx(", so grip grows with the very acceleration it enables. That is why a rear-drive car out-launches its static weight distribution, and why all-wheel drive wins anyway: it starts with all of it.")}
+              <br /><br />{tx("There is one more consequence worth noticing, because it surprises people. When the tyre is the limit, a = μ·g·f ÷ (1 − μ·h/L) — the mass cancels out entirely. Adding weight to a car that is already spinning its tyres does not slow the launch at all. It slows everything after it.")}
             </ExpandableInfo>
           </BuildSection>
         </>

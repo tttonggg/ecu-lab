@@ -9,11 +9,13 @@
 import { ChevronDown, Store } from 'lucide-react';
 import React, { useState } from 'react';
 
+import { tx } from '../i18n.js';
 import { Button } from '../primitives/Button.jsx';
 
 import styles from './CareerBar.module.css';
 import { HOW_TO_SEE } from './evaluate.js';
 import { jobById } from './jobs.js';
+import { shown, shownLabel } from './lines.js';
 
 /**
  * @param {object} props
@@ -31,9 +33,9 @@ export function CareerBar({ career, onShop, onHandBack }) {
     return (
       <section className={styles.bar} aria-label="Job ticket">
         <div className={styles.row}>
-          <span className={styles.tag}>SHOP</span>
-          <span className={styles.title}>No car on the bay</span>
-          <Button size="sm" variant="ghost" onClick={onShop}><Store size={14} aria-hidden="true" /> SHOP</Button>
+          <span className={styles.tag}>{tx("SHOP")}</span>
+          <span className={styles.title}>{tx("No car on the bay")}</span>
+          <Button size="sm" variant="ghost" onClick={onShop}><Store size={14} aria-hidden="true" />  {tx("SHOP")}</Button>
         </div>
       </section>
     );
@@ -43,28 +45,28 @@ export function CareerBar({ career, onShop, onHandBack }) {
     <section className={styles.bar} aria-label="Job ticket">
       <div className={styles.row}>
         <button type="button" className={styles.head} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          <span className={styles.tag}>JOB</span>
+          <span className={styles.tag}>{tx("JOB")}</span>
           <span className={styles.title}>{job.customer.name} · {job.customer.car}</span>
           <ChevronDown size={15} aria-hidden="true" className={styles.chevron} />
         </button>
-        <Button size="sm" variant="ghost" onClick={onShop}><Store size={14} aria-hidden="true" /> SHOP</Button>
+        <Button size="sm" variant="ghost" onClick={onShop}><Store size={14} aria-hidden="true" />  {tx("SHOP")}</Button>
       </div>
       {open && (
         <div className={styles.body}>
-          <p className={styles.says}>&ldquo;{job.says}&rdquo;</p>
-          <p className={styles.wants}><b>They want:</b> {job.wants}</p>
-          <div className={styles.sub}>WORK ORDER</div>
-          <ul className={styles.list}>{job.work.map((w) => <li key={w}>{w}</li>)}</ul>
-          <div className={styles.sub}>WHEN IT GOES HOME, IT HAS TO</div>
+          <p className={styles.says}>&ldquo;{shown(job.says, job.copy?.says)}&rdquo;</p>
+          <p className={styles.wants}><b>{tx('They want:')}</b> {shown(job.wants, job.copy?.wants)}</p>
+          <div className={styles.sub}>{tx("WORK ORDER")}</div>
+          <ul className={styles.list}>{job.work.map((w) => <li key={w}>{tx(w)}</li>)}</ul>
+          <div className={styles.sub}>{tx("WHEN IT GOES HOME, IT HAS TO")}</div>
           <ul className={styles.list}>
             {job.checks.map((c) => (
-              <li key={c.label}>{c.label}{HOW_TO_SEE[c.type] && <span className={styles.how}>{HOW_TO_SEE[c.type]}</span>}</li>
+              <li key={c.label}>{shownLabel(c)}{HOW_TO_SEE[c.type] && <span className={styles.how}>{tx(HOW_TO_SEE[c.type])}</span>}</li>
             ))}
           </ul>
-          {job.build && <p className={styles.note}>An engine-building job: BUILD is open, and every part you choose is on the customer. Build to their list, then log and tune what you built.</p>}
-          {roadOnly && <p className={styles.note}>No dyno yet: pulls are road tests. They log everything a wideband and the ECU see, but not horsepower.</p>}
+          {job.build && <p className={styles.note}>{tx("An engine-building job: BUILD is open, and every part you choose is on the customer. Build to their list, then log and tune what you built.")}</p>}
+          {roadOnly && <p className={styles.note}>{tx("No dyno yet: pulls are road tests. They log everything a wideband and the ECU see, but not horsepower.")}</p>}
           <div className={styles.actions}>
-            <Button size="sm" onClick={onHandBack}>HAND BACK THE CAR</Button>
+            <Button size="sm" onClick={onHandBack}>{tx("HAND BACK THE CAR")}</Button>
           </div>
         </div>
       )}

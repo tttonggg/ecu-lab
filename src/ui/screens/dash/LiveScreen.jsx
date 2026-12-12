@@ -28,6 +28,7 @@ import { T } from '../../theme.js';
 
 import { LiveEcuPanel } from './LiveEcuPanel.jsx';
 import styles from './LiveScreen.module.css';
+import { tf, tx } from '../../i18n.js';
 
 /**
  * One sensor readout. Local to this screen: the live panel is the only place in the
@@ -110,31 +111,31 @@ export function LiveScreen({ tachFullScaleRpm, onStart, onStop, onToggleSound, o
 
   return (
     <>
-      <Eyebrow icon={Flame}>Live Engine</Eyebrow>
+      <Eyebrow icon={Flame}>{tx("Live Engine")}</Eyebrow>
       <p className={styles.intro}>
-        Your calibration, actually running. Start it, hold the throttle, and watch the
-        sensors and fuel trims respond the way they would on a running car.
+        
+        {tx("Your calibration, actually running. Start it, hold the throttle, and watch the sensors and fuel trims respond the way they would on a running car.")}
       </p>
       <Panel style={{ background: T.panel, marginBottom: 10 }}>
         <div className={styles.head}>
           <div className={styles.dial}>
             <DialMark size={104} pct={clamp(live.sensedRpm / tachFullScaleRpm, 0, 1)} live />
             <div className={styles.dialReadout}>
-              <div className={styles.dialRpm} role="status" aria-label="Engine speed" style={{ color: live.fuelCut ? T.danger : T.ink }}>{Math.round(live.sensedRpm)}</div>
-              <div className={styles.dialCaption}>RPM</div>
+              <div className={styles.dialRpm} role="status" aria-label={tx('Engine speed')} style={{ color: live.fuelCut ? T.danger : T.ink }}>{Math.round(live.sensedRpm)}</div>
+              <div className={styles.dialCaption}>{tx("RPM")}</div>
             </div>
           </div>
           <div className={styles.column}>
             <div className={styles.status}>
               {live.running
-                ? (live.limiterCut || live.onLimiter ? 'On the rev limiter — the ECU is cutting cylinders to hold the engine at its limit. With a fuel cut those cylinders pump plain air, so the wideband reads lean here; that is not a lean mixture.'
-                  : live.dfco ? 'Overrun fuel cut — injectors off while coasting down. Real ECUs do this; it costs nothing to spin.'
-                  : live.ecu?.knockNow ? `Knock — your SPARK table asks for more advance than the engine tolerates at this RPM and boost. The ECU is pulling ${(live.ecu.knockRetard ?? 0).toFixed(1)}° to protect it; take timing out of that part of the table.`
-                  : (live.ecu?.knockRetard ?? 0) > 0.5 ? `Nothing is knocking now. The ECU is still giving back ${live.ecu.knockRetard.toFixed(1)}° it pulled for knock a moment ago, a little each second.`
-                  : live.coolantC < 80 ? 'Warming up — the ECU adds extra fuel until the coolant reaches 80 °C.'
-                  : live.closedLoop ? 'Warm and in closed loop — the ECU is trimming fuel against the O2 sensor.'
-                  : 'Open loop — the ECU is following your tables directly, ignoring O2 feedback.')
-                : live.cranking ? 'Starter engaged…' : 'Engine off. Start it to watch the ECU work in real time.'}
+                ? (live.limiterCut || live.onLimiter ? tx('On the rev limiter — the ECU is cutting cylinders to hold the engine at its limit. With a fuel cut those cylinders pump plain air, so the wideband reads lean here; that is not a lean mixture.')
+                  : live.dfco ? tx('Overrun fuel cut — injectors off while coasting down. Real ECUs do this; it costs nothing to spin.')
+                  : live.ecu?.knockNow ? tf('Knock — your SPARK table asks for more advance than the engine tolerates at this RPM and boost. The ECU is pulling {deg}° to protect it; take timing out of that part of the table.', { deg: (live.ecu.knockRetard ?? 0).toFixed(1) })
+                  : (live.ecu?.knockRetard ?? 0) > 0.5 ? tf('Nothing is knocking now. The ECU is still giving back {deg}° it pulled for knock a moment ago, a little each second.', { deg: live.ecu.knockRetard.toFixed(1) })
+                  : live.coolantC < 80 ? tx('Warming up — the ECU adds extra fuel until the coolant reaches 80 °C.')
+                  : live.closedLoop ? tx('Warm and in closed loop — the ECU is trimming fuel against the O2 sensor.')
+                  : tx('Open loop — the ECU is following your tables directly, ignoring O2 feedback.'))
+                : live.cranking ? tx('Starter engaged…') : tx('Engine off. Start it to watch the ECU work in real time.')}
             </div>
             <div className={styles.actions}>
               {/* START was filled with `ok`. Green here is decoration, not
@@ -152,14 +153,14 @@ export function LiveScreen({ tachFullScaleRpm, onStart, onStop, onToggleSound, o
                   whose browser has blocked audio finds out here rather than by
                   wondering why a running engine is silent. `ghost` for the same
                   reason STOP is: it is a secondary action. */}
-              <Button variant="ghost" title="Test sound" onClick={onTestSound}>TEST</Button>
+              <Button variant="ghost" title={tx('Test sound')} onClick={onTestSound}>{tx("TEST")}</Button>
               <button
                 type="button"
                 className={styles.sound}
                 data-on={soundOn ? 'true' : 'false'}
                 aria-pressed={soundOn}
-                aria-label="Engine sound"
-                title="Engine sound"
+                aria-label={tx('Engine sound')}
+                title={tx('Engine sound')}
                 onClick={onToggleSound}
               ><span aria-hidden="true">{soundOn ? '♪' : '✕'}</span></button>
             </div>
@@ -176,7 +177,7 @@ export function LiveScreen({ tachFullScaleRpm, onStart, onStop, onToggleSound, o
         >
           <div className={styles.padFill} style={{ width: `${clamp(live.effThrottle ?? 0, 0, 100)}%` }} />
           <span className={styles.padLabel}>
-            {!live.running ? 'START THE ENGINE FIRST' : throttleInput > 0 ? 'WIDE OPEN THROTTLE' : 'PRESS AND HOLD TO REV'}
+            {!live.running ? tx('START THE ENGINE FIRST') : throttleInput > 0 ? tx('WIDE OPEN THROTTLE') : tx('PRESS AND HOLD TO REV')}
           </span>
         </div>
 
@@ -184,7 +185,7 @@ export function LiveScreen({ tachFullScaleRpm, onStart, onStop, onToggleSound, o
             likely to want turned down without turning off. It writes the same session
             field the engine audio's output level reads. */}
         <div className={styles.volume}>
-          <span className={styles.volumeLabel}>VOL</span>
+          <span className={styles.volumeLabel}>{tx("VOL")}</span>
           <input
             type="range" min={0} max={2} step={0.05} value={volume}
             onChange={(e) => dispatch({ type: ACTIONS.SET_SESSION_FIELD, field: 'volume', value: Number(e.target.value) })}
@@ -201,7 +202,7 @@ export function LiveScreen({ tachFullScaleRpm, onStart, onStop, onToggleSound, o
               : audioStatus === 'blocked'
                 ? 'The browser is still blocking audio — tap START, or any tab, then try TEST again.'
                 : 'This browser did not provide Web Audio, so engine sound is unavailable.'}
-            <br />On iPhone the physical ring/silent switch mutes web audio even at full volume.
+            <br />{tx("On iPhone the physical ring/silent switch mutes web audio even at full volume.")}
           </div>
         )}
 
@@ -231,7 +232,8 @@ export function LiveScreen({ tachFullScaleRpm, onStart, onStop, onToggleSound, o
       </Panel>
       <LiveEcuPanel />
       <ExpandableInfo title="Why these gauges jitter">
-        Every value above is a simulated sensor reading, with real noise and lag — not the exact internal number. That is what a tuner actually sees on a scan tool, and why real logs never look perfectly smooth.
+        
+        {tx("Every value above is a simulated sensor reading, with real noise and lag — not the exact internal number. That is what a tuner actually sees on a scan tool, and why real logs never look perfectly smooth.")}
       </ExpandableInfo>
     </>
   );

@@ -16,6 +16,8 @@
 import React from 'react';
 
 
+import { tf, tx } from '../i18n.js';
+
 import styles from './TuneAdvisory.module.css';
 
 /** @typedef {import('./advisorReports.js').AdvisorReport} AdvisorReport */
@@ -47,10 +49,10 @@ function CellStats({ cell }) {
     <>
       <div className={styles.bannerCell}>{cell.map} kPa / {cell.rpm} RPM</div>
       <dl className={styles.cellStats}>
-        <dt>Your value</dt><dd>{cell.current}°</dd>
-        <dt>Knock limit</dt><dd>{cell.knockCeiling}°</dd>
-        <dt>MBT</dt><dd>{cell.mbt}°</dd>
-        <dt>Suggested</dt><dd>{cell.suggested}°</dd>
+        <dt>{tx('Your value')}</dt><dd>{cell.current}°</dd>
+        <dt>{tx('Knock limit')}</dt><dd>{cell.knockCeiling}°</dd>
+        <dt>{tx('MBT')}</dt><dd>{cell.mbt}°</dd>
+        <dt>{tx('Suggested')}</dt><dd>{cell.suggested}°</dd>
       </dl>
     </>
   );
@@ -73,31 +75,32 @@ function TimingAdvisory({ report }) {
       return (
         <>
           <div className={styles.bannerBody}>
-            Your current hardware will not tolerate this much advance here. These cells are asking for more timing than the charge, octane and compression allow{detail.cells.some((c) => c.knockingOnPull) ? ' — they are the cells the engine was reading when it knocked on a full-throttle pull' : ''}:
+            
+            {tx("Your current hardware will not tolerate this much advance here. These cells are asking for more timing than the charge, octane and compression allow")}{detail.cells.some((c) => c.knockingOnPull) ? ' — they are the cells the engine was reading when it knocked on a full-throttle pull' : ''}:
           </div>
           {detail.cells.map((c, i) => (
             <div key={i} className={styles.bannerCell}>
               {c.map} kPa / {c.rpm} RPM: {c.current}° → {c.suggested}°
             </div>
           ))}
-          {detail.more > 0 && <div className={styles.bannerMore}>…and {detail.more} more</div>}
-          <div className={styles.bannerFooter}>Edit them yourself — a calibration is yours to make, not something the app should silently rewrite.</div>
+          {detail.more > 0 && <div className={styles.bannerMore}>{tf('…and {n} more', { n: detail.more })}</div>}
+          <div className={styles.bannerFooter}>{tx("Edit them yourself — a calibration is yours to make, not something the app should silently rewrite.")}</div>
         </>
       );
     case 'table-under':
       return (
         <div className={styles.prose}>
-          <b className={styles.em}>Timing left on the table.</b> {detail.count} cells are more than 3° below what this build would tolerate. Safe, but you are giving away torque — advance them a little at a time and pull between each change.
+          <b className={styles.em}>{tx("Timing left on the table.")}</b> {detail.count}  {tx("cells are more than 3° below what this build would tolerate. Safe, but you are giving away torque — advance them a little at a time and pull between each change.")}
         </div>
       );
     case 'table-past-mbt':
       return (
         <div className={styles.prose}>
-          <b className={styles.em}>Past peak torque.</b> {detail.count} cells command more advance than the burn can use — the charge is already finishing where it should, so the extra degrees are working against the piston on its way up rather than adding torque. Not dangerous here — these cells are inside the knock limit — but pulling them back gains a little power and buys margin.
+          <b className={styles.em}>{tx("Past peak torque.")}</b> {detail.count}  {tx("cells command more advance than the burn can use — the charge is already finishing where it should, so the extra degrees are working against the piston on its way up rather than adding torque. Not dangerous here — these cells are inside the knock limit — but pulling them back gains a little power and buys margin.")}
         </div>
       );
     case 'table-clean':
-      return <div className={`${styles.prose} ${styles.ok}`}>Spark table sits within the knock limit for this hardware.</div>;
+      return <div className={`${styles.prose} ${styles.ok}`}>{tx("Spark table sits within the knock limit for this hardware.")}</div>;
 
     // A single selected cell. These states did not exist before the panel —
     // `SparkScreen` never narrowed to a selection — so there is no old markup
@@ -115,27 +118,31 @@ function TimingAdvisory({ report }) {
       return (
         <div className={styles.prose}>
           <CellStats cell={detail.cell} />
-          The burn already lands where it should, so the extra degrees are pushing against the piston on the way up rather than making torque. Not dangerous — this cell is inside the knock limit — but pulling it back gains a little power and buys margin.
+          
+          {tx("The burn already lands where it should, so the extra degrees are pushing against the piston on the way up rather than making torque. Not dangerous — this cell is inside the knock limit — but pulling it back gains a little power and buys margin.")}
         </div>
       );
     case 'cell-under':
       return (
         <div className={styles.prose}>
           <CellStats cell={detail.cell} />
-          This cell is leaving advance on the table. Add it a degree at a time and run a pull between each change.
+          
+          {tx("This cell is leaving advance on the table. Add it a degree at a time and run a pull between each change.")}
         </div>
       );
     case 'cell-ok':
       return (
         <div className={`${styles.prose} ${styles.ok}`}>
           <CellStats cell={detail.cell} />
-          Inside both the knock limit and MBT. Nothing to correct here.
+          
+          {tx("Inside both the knock limit and MBT. Nothing to correct here.")}
         </div>
       );
     case 'cell-unreachable':
       return (
         <div className={styles.prose}>
-          This build never reaches this manifold pressure at this engine speed, so the advisor has nothing to say about the cell. It is still yours to edit — it just will not be used.
+          
+          {tx("This build never reaches this manifold pressure at this engine speed, so the advisor has nothing to say about the cell. It is still yours to edit — it just will not be used.")}
         </div>
       );
 
@@ -144,9 +151,9 @@ function TimingAdvisory({ report }) {
     case 'group-over':
     case 'group-past-mbt':
     case 'group-under':
-      return <div className={styles.prose}>Select a single cell to see its numbers.</div>;
+      return <div className={styles.prose}>{tx("Select a single cell to see its numbers.")}</div>;
     case 'group-clean':
-      return <div className={`${styles.prose} ${styles.ok}`}>Select a single cell to see its numbers.</div>;
+      return <div className={`${styles.prose} ${styles.ok}`}>{tx("Select a single cell to see its numbers.")}</div>;
 
     default:
       return null;
@@ -165,7 +172,15 @@ function TimingAdvisory({ report }) {
 function AfrCellLine({ cell }) {
   return (
     <div className={styles.bannerCell} data-richen={cell.delta < 0 ? 'true' : 'false'}>
-      {cell.map} kPa / {cell.rpm} RPM: {cell.current}:1 → {cell.suggested}:1 {cell.delta < 0 ? '(richen)' : '(lean out)'} · delivered {cell.delivered}, wants {cell.target}
+      {tf('{map} kPa / {rpm} RPM: {current}:1 → {suggested}:1 {dir} · delivered {delivered}, wants {target}', {
+        map: cell.map,
+        rpm: cell.rpm,
+        current: cell.current,
+        suggested: cell.suggested,
+        dir: tx(cell.delta < 0 ? '(richen)' : '(lean out)'),
+        delivered: cell.delivered,
+        target: cell.target,
+      })}
     </div>
   );
 }
@@ -188,7 +203,8 @@ function missesTarget(cell) {
 function FuellingNote() {
   return (
     <p className={styles.prose}>
-      The engine is not getting what these cells ask for, so the fuelling is off, not just the target. A tuner fixes that first: correct VE on AIRFLOW, and check the injector scaling on INJECTORS and the MAF scalar on SENSORS. Then the table means what it says everywhere, not only in the cells you patched.
+      
+      {tx("The engine is not getting what these cells ask for, so the fuelling is off, not just the target. A tuner fixes that first: correct VE on AIRFLOW, and check the injector scaling on INJECTORS and the MAF scalar on SENSORS. Then the table means what it says everywhere, not only in the cells you patched.")}
     </p>
   );
 }
@@ -210,10 +226,11 @@ function AfrAdvisory({ report }) {
       return (
         <>
           <div className={styles.bannerBody}>
-            Best-power mixture shifts with boost — richer as cylinder pressure rises. These cells are judged on what the engine actually <b className={styles.emInk}>delivered</b>, not on what the table commanded: if your MAF or injector scaling is off, the two are not the same number, and the delivered one is the one the pistons feel. The suggestion is the value to type into the cell to land on target.
+            
+            {tx("Best-power mixture shifts with boost — richer as cylinder pressure rises. These cells are judged on what the engine actually")} <b className={styles.emInk}>delivered</b>{tx(", not on what the table commanded: if your MAF or injector scaling is off, the two are not the same number, and the delivered one is the one the pistons feel. The suggestion is the value to type into the cell to land on target.")}
           </div>
           {detail.cells.map((c, i) => <AfrCellLine key={i} cell={c} />)}
-          {detail.more > 0 && <div className={styles.bannerMore}>…and {detail.more} more</div>}
+          {detail.more > 0 && <div className={styles.bannerMore}>{tf('…and {n} more', { n: detail.more })}</div>}
           {detail.cells.some(missesTarget) && <div className={styles.bannerBody}><FuellingNote /></div>}
         </>
       );
@@ -221,7 +238,7 @@ function AfrAdvisory({ report }) {
     // when wrongMix was empty. The panel always renders something, so this is
     // genuinely new prose, not a moved state.
     case 'table-clean':
-      return <div className={`${styles.prose} ${styles.ok}`}>AFR table sits on best power at every high-load cell for this hardware.</div>;
+      return <div className={`${styles.prose} ${styles.ok}`}>{tx("AFR table sits on best power at every high-load cell for this hardware.")}</div>;
 
     // A single selected cell. None of these states existed before the panel —
     // FuelScreen never narrowed to a selection — so there is no old markup to
@@ -230,36 +247,40 @@ function AfrAdvisory({ report }) {
       return (
         <div className={styles.prose}>
           <AfrCellLine cell={detail.cell} />
-          Best-power mixture shifts with boost, and this cell is judged on what the engine actually delivered, not on what the table commanded. Type the suggested value into the cell to land on target.
+          
+          {tx("Best-power mixture shifts with boost, and this cell is judged on what the engine actually delivered, not on what the table commanded. Type the suggested value into the cell to land on target.")}
           {missesTarget(detail.cell) && <FuellingNote />}
         </div>
       );
     case 'cell-closed-loop':
       return (
         <div className={styles.prose}>
-          Below the open-loop load (85 kPa) the ECU runs closed loop: the fuel trims hold the delivered mixture on this cell&apos;s target and correct any error live. Best-power mixture advice does not apply here — this cell belongs to the trims, not the power tune.
+          
+          {tx("Below the open-loop load (85 kPa) the ECU runs closed loop: the fuel trims hold the delivered mixture on this cell's target and correct any error live. Best-power mixture advice does not apply here — this cell belongs to the trims, not the power tune.")}
         </div>
       );
     case 'cell-ok':
       return (
         <div className={`${styles.prose} ${styles.ok}`}>
           <div className={styles.bannerCell}>{detail.cell.map} kPa / {detail.cell.rpm} RPM: {detail.cell.current}:1</div>
-          Delivered mixture lands on the best-power target here. Nothing to correct.
+          
+          {tx("Delivered mixture lands on the best-power target here. Nothing to correct.")}
         </div>
       );
     case 'cell-unreachable':
       return (
         <div className={styles.prose}>
-          This build never reaches this manifold pressure at this engine speed, so the advisor has nothing to say about the cell. It is still yours to edit — it just will not be used.
+          
+          {tx("This build never reaches this manifold pressure at this engine speed, so the advisor has nothing to say about the cell. It is still yours to edit — it just will not be used.")}
         </div>
       );
 
     // A selected row or column. Only one category applies to FUEL, unlike
     // SPARK's three, so the body just points at the fix.
     case 'group-off':
-      return <div className={styles.prose}>Select a single cell to see its numbers.</div>;
+      return <div className={styles.prose}>{tx("Select a single cell to see its numbers.")}</div>;
     case 'group-clean':
-      return <div className={`${styles.prose} ${styles.ok}`}>Select a single cell to see its numbers.</div>;
+      return <div className={`${styles.prose} ${styles.ok}`}>{tx("Select a single cell to see its numbers.")}</div>;
 
     default:
       return null;
@@ -287,16 +308,17 @@ function VeMath({ cell }) {
     <div className={styles.veMath} data-tour="ve-maths">
       <div className={styles.recTitle}>{cell.rpm} RPM · {cell.load} kPa — {cell.samples} samples</div>
       <dl className={styles.cellStats}>
-        <dt>Table VE now</dt><dd>{cell.table.toFixed(1)}%</dd>
-        <dt>λ measured ÷ λ target</dt><dd>{f(cell.lambdaRatio)}</dd>
-        {Math.abs(cell.trim - 1) > 0.0005 && <><dt>× fuel trims</dt><dd>{f(cell.trim)}</dd></>}
-        {Math.abs(cell.maf - 1) > 0.0005 && <><dt>× MAF error taken out</dt><dd>{f(cell.maf)}</dd></>}
-        {Math.abs(cell.rescale - 1) > 0.0005 && <><dt>× logged on a different VE</dt><dd>{f(cell.rescale)}</dd></>}
-        <dt>= correction</dt><dd>{f(cell.ratio)} ({cell.ratio >= 1 ? '+' : ''}{((cell.ratio - 1) * 100).toFixed(1)}%)</dd>
-        <dt>New VE</dt><dd>{cell.table.toFixed(1)} × {f(cell.ratio)} = {newVe.toFixed(1)}% (half: {(cell.table + (newVe - cell.table) / 2).toFixed(1)}%)</dd>
+        <dt>{tx("Table VE now")}</dt><dd>{cell.table.toFixed(1)}%</dd>
+        <dt>{tx("λ measured ÷ λ target")}</dt><dd>{f(cell.lambdaRatio)}</dd>
+        {Math.abs(cell.trim - 1) > 0.0005 && <><dt>{tx("× fuel trims")}</dt><dd>{f(cell.trim)}</dd></>}
+        {Math.abs(cell.maf - 1) > 0.0005 && <><dt>{tx("× MAF error taken out")}</dt><dd>{f(cell.maf)}</dd></>}
+        {Math.abs(cell.rescale - 1) > 0.0005 && <><dt>{tx("× logged on a different VE")}</dt><dd>{f(cell.rescale)}</dd></>}
+        <dt>{tx("= correction")}</dt><dd>{f(cell.ratio)} ({cell.ratio >= 1 ? '+' : ''}{((cell.ratio - 1) * 100).toFixed(1)}%)</dd>
+        <dt>{tx("New VE")}</dt><dd>{cell.table.toFixed(1)} × {f(cell.ratio)} = {newVe.toFixed(1)}% (half: {(cell.table + (newVe - cell.table) / 2).toFixed(1)}%)</dd>
       </dl>
       <div className={styles.recText}>
-        Leaner than the table asked (over 1) means the engine got more air than the ECU calculated from MAP, IAT and this VE; richer means less.
+        
+        {tx("Leaner than the table asked (over 1) means the engine got more air than the ECU calculated from MAP, IAT and this VE; richer means less.")}
         {Math.abs(cell.maf - 1) > 0.0005 && ' The MAF was reading wrong too; that part is taken out here because it belongs to the MAF scalar on TUNE › SENSORS, not the VE table.'}
       </div>
     </div>
@@ -311,7 +333,7 @@ function VeMath({ cell }) {
 function VeAdvisory({ report }) {
   const { state, detail } = report;
   const formula = (
-    <div className={styles.bannerCell}>VE new = VE × (λ measured ÷ λ target) × fuel trims × MAF factor</div>
+    <div className={styles.bannerCell}>{tx("VE new = VE × (λ measured ÷ λ target) × fuel trims × MAF factor")}</div>
   );
   switch (state) {
     case 'no-logs':
@@ -320,13 +342,14 @@ function VeAdvisory({ report }) {
       return (
         <div className={styles.prose}>
           {formula}
-          No tuning software can see an engine&apos;s true VE; it corrects the table from logs. {why}
-          {' '}Run a pull for the full-throttle row, and drive the LIVE engine warm at a steady throttle for the rest — then apply the correction under the table.
+          
+          {tx("No tuning software can see an engine's true VE; it corrects the table from logs.")} {why}
+          {' '}{tx("Run a pull for the full-throttle row, and drive the LIVE engine warm at a steady throttle for the rest — then apply the correction under the table.")}
         </div>
       );
     }
     case 'maf-model':
-      return <div className={styles.prose}>The ECU is running on the MAF, so this table does not set the fuel. Mixture error belongs in the MAF calibration: the MAF transfer correction on this page and the MAF scalar on TUNE › SENSORS.</div>;
+      return <div className={styles.prose}>{tx("The ECU is running on the MAF, so this table does not set the fuel. Mixture error belongs in the MAF calibration: the MAF transfer correction on this page and the MAF scalar on TUNE › SENSORS.")}</div>;
     case 'log-sync':
     case 'log-off':
       return (

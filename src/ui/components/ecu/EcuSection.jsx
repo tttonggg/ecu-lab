@@ -16,6 +16,7 @@ import React from 'react';
 import {
   ECU_META, defaultEcuCalibration, deriveEngine, ecuHardwareOf, getCal, setCal, setupMismatches,
 } from '../../../sim/index.js';
+import { tx } from '../../i18n.js';
 import { Eyebrow } from '../../primitives/Eyebrow.jsx';
 import { Seg } from '../../primitives/Seg.jsx';
 import { Toggle } from '../../primitives/Toggle.jsx';
@@ -86,13 +87,13 @@ export function EcuSection({ section, title, icon, intro, liveVars = null, embed
   const mismatches = setupMismatches(hwNow, cal).filter((m) => m.section === section);
 
   return (
-    <section className={embedded ? styles.embedded : styles.section} aria-label={title}>
+    <section className={embedded ? styles.embedded : styles.section} aria-label={typeof title === 'string' ? tx(title) : undefined}>
       <div className={styles.head}>
         <Eyebrow icon={icon}>{title}</Eyebrow>
         <span className={styles.flex} />
         {sectionModified && (
           <button type="button" className={styles.reset} onClick={resetSection}>
-            <RotateCcw size={12} aria-hidden="true" /> Factory
+            <RotateCcw size={12} aria-hidden="true" />  {tx("Factory")}
           </button>
         )}
         {!embedded && <UndoControls />}
@@ -102,7 +103,7 @@ export function EcuSection({ section, title, icon, intro, liveVars = null, embed
       {mismatches.length > 0 && (
         <div className={styles.mismatch} role="alert">
           <div className={styles.mismatchHead}>
-            <AlertTriangle size={14} aria-hidden="true" /> Doesn&apos;t match the parts on BUILD
+            <AlertTriangle size={14} aria-hidden="true" />  {tx("Doesn't match the parts on BUILD")}
           </div>
           {mismatches.map((m) => (
             <div key={m.path + m.text} className={styles.mismatchRow}>
@@ -167,9 +168,9 @@ function PageGuide({ guide, changedCount }) {
     <div className={styles.guide}>
       <p className={styles.guideDoes}>{guide.does}</p>
       <dl className={styles.guideList}>
-        <dt>Come here when</dt>
+        <dt>{tx("Come here when")}</dt>
         <dd>{guide.when}</dd>
-        <dt>Safe to leave</dt>
+        <dt>{tx("Safe to leave")}</dt>
         <dd>{guide.leave}</dd>
       </dl>
       <div className={styles.guideStatus} data-changed={changedCount > 0 || undefined}>
@@ -195,7 +196,7 @@ function Help({ meta }) {
     <div className={styles.help}>
       {tip}
       {more && !open && (
-        <> <button type="button" className={styles.why} onClick={() => setOpen(true)}>Why?</button></>
+        <> <button type="button" className={styles.why} onClick={() => setOpen(true)}>{tx("Why?")}</button></>
       )}
       {open && <div className={styles.whyText}>{meta.help}</div>}
     </div>

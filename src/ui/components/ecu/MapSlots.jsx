@@ -12,6 +12,7 @@ import { ACTIONS } from '../../state/reducer.js';
 import { useTune } from '../../state/StoreProvider.jsx';
 
 import styles from './MapSlots.module.css';
+import { tf, tx } from '../../i18n.js';
 
 /**
  * @param {object} props
@@ -31,13 +32,13 @@ export function MapSlots({ compact = false }) {
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.row} role="group" aria-label="Map slot">
-        <span className={styles.label}>MAP</span>
+      <div className={styles.row} role="group" aria-label={tx('Map slot')}>
+        <span className={styles.label}>{tx("MAP")}</span>
         {maps.map((m, i) => (
           <button
             key={i} type="button" className={styles.slot} aria-pressed={i === active}
             data-state={i === active ? 'running' : m ? 'stored' : 'empty'}
-            aria-label={`Map ${i + 1}, ${i === active ? 'running' : m ? 'stored' : 'empty'}`}
+            aria-label={tf(i === active ? 'Map {n}, running' : m ? 'Map {n}, stored' : 'Map {n}, empty', { n: i + 1 })}
             onClick={() => dispatch({ type: ACTIONS.SWITCH_MAP, index: i })}
           >
             {i + 1}
@@ -47,23 +48,24 @@ export function MapSlots({ compact = false }) {
       </div>
       {!compact && (
         <div className={styles.utils}>
-          <select className={styles.select} value={copyTo} aria-label="Copy the running map to slot"
+          <select className={styles.select} value={copyTo} aria-label={tx('Copy the running map to slot')}
             onChange={(e) => { const to = Number(e.target.value); if (e.target.value !== '') dispatch({ type: ACTIONS.COPY_MAP, to }); setCopyTo(''); }}>
-            <option value="">Copy map {active + 1} to…</option>
-            {others.map((i) => <option key={i} value={i}>Map {i + 1}{maps[i] ? ' (replaces it)' : ''}</option>)}
+            <option value="">{tf('Copy map {n} to…', { n: active + 1 })}</option>
+            {others.map((i) => <option key={i} value={i}>{maps[i] ? tf('Map {n} (replaces it)', { n: i + 1 }) : tf('Map {n}', { n: i + 1 })}</option>)}
           </select>
           {stored.length > 0 && (
-            <select className={styles.select} value={swap} aria-label="Swap the running map with slot"
+            <select className={styles.select} value={swap} aria-label={tx('Swap the running map with slot')}
               onChange={(e) => { const b = Number(e.target.value); if (e.target.value !== '') dispatch({ type: ACTIONS.SWAP_MAPS, a: active, b }); setSwap(''); }}>
-              <option value="">Swap map {active + 1} with…</option>
-              {stored.map((i) => <option key={i} value={i}>Map {i + 1}</option>)}
+              <option value="">{tf('Swap map {n} with…', { n: active + 1 })}</option>
+              {stored.map((i) => <option key={i} value={i}>{tf('Map {n}', { n: i + 1 })}</option>)}
             </select>
           )}
         </div>
       )}
       {!compact && (
         <p className={styles.caption}>
-          Each map is a whole tune. Tap one to run it; an empty map starts as a copy of the one running. A dot marks a map with a tune stored in it.
+          
+          {tx("Each map is a whole tune. Tap one to run it; an empty map starts as a copy of the one running. A dot marks a map with a tune stored in it.")}
         </p>
       )}
     </div>

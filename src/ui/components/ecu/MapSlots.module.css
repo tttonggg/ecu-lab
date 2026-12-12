@@ -77,3 +77,14 @@
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+
+:global(html[lang="th"]) .select {
+  height: auto;
+  min-height: 34px;
+  padding: 5px 8px;
+  line-height: 1.35;
+}
+
+:global(html[lang="th"]) .caption {
+  line-height: 1.55;
+}

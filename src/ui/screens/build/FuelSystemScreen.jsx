@@ -26,6 +26,7 @@ import { ACTIONS } from '../../state/reducer.js';
 import { useBuild } from '../../state/StoreProvider.jsx';
 
 import styles from './FuelSystemScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * @param {object} props
@@ -51,13 +52,13 @@ export function FuelSystemScreen({ active, onToggle }) {
       icon={Fuel} label="Fuel System"
       sub={`${flexTank ? `Flex E${Math.round(build.ethanolPct ?? 0)}` : FUEL_CHOICES[octaneIdx].label} · ${INJECTOR_OPTS[injIdx].label}`}
     >
-      <div className={styles.label}>Fuel Octane</div>
+      <div className={styles.label}>{tx("Fuel Octane")}</div>
       <Seg label="Fuel Octane" options={FUEL_CHOICES.map((o) => ({ label: o.label, id: o.label }))} value={FUEL_CHOICES[octaneIdx].label} onChange={(v) => dispatch({ type: ACTIONS.SET_BUILD_FIELD, field: 'octaneIdx', value: FUEL_CHOICES.findIndex((o) => o.label === v) })} />
       <SetupNote paths={['config.stoichMode']} />
       <ExpandableInfo title="What Fuel Octane actually does — and what E85 costs you">
         Octane measures a fuel's resistance to auto-igniting under heat and pressure before the spark fires it — not energy content or "power." Higher octane tolerates more cylinder pressure and temperature before knock, letting a tuner run more advance or more boost safely. It does not add power on its own; it raises the ceiling for how much timing/boost you can use before knock becomes the limit. The number on the pump is the average of two lab tests, (RON + MON) ÷ 2; how your engine weighs them depends on how hot its charge runs for its pressure (Learn article 5), which is why boosted, direct-injected engines get more from a high-octane fuel than its pump number suggests.
-        <br /><br /><b className={styles.em}>E85 is not a free upgrade.</b> Its stoichiometric point is about 9.8:1, not gasoline's 14.7:1 — so hitting the same lambda takes roughly <b className={styles.emAcc}>1.43× the fuel volume</b>. Switch to E85 without upsizing injectors and you will run out of duty cycle long before you cash in that knock margin. Watch the duty preview on <b className={styles.em}>TUNE &rsaquo; Injectors</b> change the moment you select it.
-        <br /><br />That trade — huge knock resistance, huge fuel demand — is exactly why serious E85 builds pair it with bigger injectors and a bigger pump, and why "just run E85" is not a shortcut around a fuel system.
+        <br /><br /><b className={styles.em}>{tx("E85 is not a free upgrade.")}</b>  {tx("Its stoichiometric point is about 9.8:1, not gasoline's 14.7:1 — so hitting the same lambda takes roughly")} <b className={styles.emAcc}>{tx("1.43× the fuel volume")}</b>{tx(". Switch to E85 without upsizing injectors and you will run out of duty cycle long before you cash in that knock margin. Watch the duty preview on")} <b className={styles.em}>{tx("TUNE › Injectors")}</b>  {tx("change the moment you select it.")}
+        <br /><br />{tx("That trade — huge knock resistance, huge fuel demand — is exactly why serious E85 builds pair it with bigger injectors and a bigger pump, and why \"just run E85\" is not a shortcut around a fuel system.")}
       </ExpandableInfo>
 
       {flexTank && (
@@ -72,12 +73,12 @@ export function FuelSystemScreen({ active, onToggle }) {
         </>
       )}
 
-      <div className={styles.labelSpaced}>Fuel Injectors</div>
+      <div className={styles.labelSpaced}>{tx("Fuel Injectors")}</div>
       <PickList options={INJECTOR_OPTS.map((o) => ({ label: o.label, value: o.label }))} value={INJECTOR_OPTS[injIdx].label} onChange={(v) => dispatch({ type: ACTIONS.SET_BUILD_FIELD, field: 'injIdx', value: INJECTOR_OPTS.findIndex((o) => o.label === v) })} />
 
       {build.engineConfig?.injection === 'direct' && (
         <>
-          <div className={styles.labelSpaced}>Port Injection Kit</div>
+          <div className={styles.labelSpaced}>{tx("Port Injection Kit")}</div>
           <PickList
             options={[{ label: 'None', value: 'none' }, ...INJECTOR_OPTS.map((o) => ({ label: o.label, value: o.label }))]}
             value={kit ? INJECTOR_OPTS.find((o) => o.cc === kit.injectorCc).label : 'none'}
@@ -92,27 +93,29 @@ export function FuelSystemScreen({ active, onToggle }) {
             })}
           />
           <ExpandableInfo title="Port injection over direct injection">
-            Direct injectors run out of flow before the rest of a big build does, because they inject against cylinder pressure in a fraction of the cycle. The usual answer is not bigger direct injectors but a <b className={styles.em}>port injection kit</b>: a second set of injectors in the intake runners, staged in by the ECU only where the direct injectors run short.
-            <br /><br />Staging is what lets a large port set live on a street engine. At idle and light load the direct injectors carry everything, so the port injectors never run the short, ballistic pulses an oversized injector cannot meter. Send them fuel at idle (TUNE › INJECTORS, port share) and they will. And port fuel cools the valve rather than the charge, so every percent the port set carries gives back some of direct injection&apos;s knock margin.
+            
+            {tx("Direct injectors run out of flow before the rest of a big build does, because they inject against cylinder pressure in a fraction of the cycle. The usual answer is not bigger direct injectors but a")} <b className={styles.em}>{tx("port injection kit")}</b>{tx(": a second set of injectors in the intake runners, staged in by the ECU only where the direct injectors run short.")}
+            <br /><br />{tx("Staging is what lets a large port set live on a street engine. At idle and light load the direct injectors carry everything, so the port injectors never run the short, ballistic pulses an oversized injector cannot meter. Send them fuel at idle (TUNE › INJECTORS, port share) and they will. And port fuel cools the valve rather than the charge, so every percent the port set carries gives back some of direct injection's knock margin.")}
           </ExpandableInfo>
         </>
       )}
 
-      <div className={styles.labelSpaced}>Fuel Pump</div>
+      <div className={styles.labelSpaced}>{tx("Fuel Pump")}</div>
       <PickList options={PUMP_OPTS.map((o) => ({ label: o.label, value: o.id }))} value={PUMP_OPTS[fuelSystem.pumpIdx]?.id} onChange={(v) => setFs({ pumpIdx: PUMP_OPTS.findIndex((o) => o.id === v) })} />
-      <div className={styles.labelSpaced}>Pressure Regulation</div>
+      <div className={styles.labelSpaced}>{tx("Pressure Regulation")}</div>
       <Seg label="Pressure regulation" options={REGULATOR_OPTS.map((o) => ({ id: o.id, label: o.label }))} value={fuelSystem.regulator} onChange={(v) => setFs({ regulator: v })} equal />
       <SetupNote paths={['injector.pressureComp']} />
-      <div className={styles.labelSpaced}>Base Fuel Pressure</div>
+      <div className={styles.labelSpaced}>{tx("Base Fuel Pressure")}</div>
       <Seg label="Base fuel pressure" options={[250, 300, 350, 400].map((k) => ({ id: k, label: `${(k / 6.895).toFixed(0)} psi` }))} value={fuelSystem.basePressureKpa} onChange={(v) => setFs({ basePressureKpa: Number(v) })} equal />
       <SetupNote paths={['injector.refPressureKpa']} />
       <ExpandableInfo title="Pump, regulator and why pressure is fuel">
-        An injector is a calibrated hole: it passes fuel as the <b className={styles.em}>square root of the pressure across it</b>. Its flow rating is only true at the pressure it was measured at — 3 bar, 43.5 psi.
-        <br /><br />A <b className={styles.em}>return-style</b> regulator references the intake manifold, so rail pressure rises one-for-one with boost and the pressure across the injector never changes. A <b className={styles.em}>returnless</b> rail is held a fixed amount above atmosphere, so at 20 psi of boost a 43 psi rail has only 23 psi left to push with — the injector flows about a quarter less, unless the ECU compensates (TUNE › INJECTORS).
-        <br /><br />The pump has to keep up with all of it. Past its capacity at the pressure it is working against, rail pressure sags and every cylinder leans together — the classic "it was fine until 6000 RPM on E85".
+        
+        {tx("An injector is a calibrated hole: it passes fuel as the")} <b className={styles.em}>{tx("square root of the pressure across it")}</b>{tx(". Its flow rating is only true at the pressure it was measured at — 3 bar, 43.5 psi.")}
+        <br /><br />A <b className={styles.em}>return-style</b>  {tx("regulator references the intake manifold, so rail pressure rises one-for-one with boost and the pressure across the injector never changes. A")} <b className={styles.em}>returnless</b>  {tx("rail is held a fixed amount above atmosphere, so at 20 psi of boost a 43 psi rail has only 23 psi left to push with — the injector flows about a quarter less, unless the ECU compensates (TUNE › INJECTORS).")}
+        <br /><br />{tx("The pump has to keep up with all of it. Past its capacity at the pressure it is working against, rail pressure sags and every cylinder leans together — the classic \"it was fine until 6000 RPM on E85\".")}
       </ExpandableInfo>
 
-      <div className={styles.labelSpaced}>Wideband Controller</div>
+      <div className={styles.labelSpaced}>{tx("Wideband Controller")}</div>
       <Seg label="Wideband controller" options={Object.entries(LINEAR_SCALES.wideband).map(([id, s]) => ({ id, label: s.short ?? s.label }))} value={sensorHw.wideband} onChange={(v) => setSensors({ wideband: v })} equal />
       <SetupNote paths={['sensors.wideband']} okText="The ECU is set up for this sensor." />
     </BuildSection>

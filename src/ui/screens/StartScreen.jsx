@@ -4,6 +4,8 @@ import React from 'react';
 
 import { Button } from '../primitives/Button.jsx';
 
+import { tx } from '../i18n.js';
+
 import styles from './StartScreen.module.css';
 
 /**
@@ -37,11 +39,11 @@ export function StartScreen({ onCareer, onStart, onTutorial, version, dial }) {
       <div className={styles.glow} aria-hidden="true" />
       <div className={styles.inner}>
         {dial && <div className={styles.dial}>{dial}</div>}
-        <div className={styles.eyebrow}>CARIBOU TUNING</div>
-        <h1 className={styles.title}>Engine Management Sandbox</h1>
+        <div className={styles.eyebrow}>{tx("CARIBOU TUNING")}</div>
+        <h1 className={styles.title}>{tx("Engine Management Sandbox")}</h1>
         <p className={styles.blurb}>
-          Design an engine. Tune it. Log it. Improve it. A free-tune sandbox built to
-          teach real engine management, not just move sliders.
+          
+          {tx("Design an engine. Tune it. Log it. Improve it. A free-tune sandbox built to teach real engine management, not just move sliders.")}
         </p>
         <div className={styles.actions}>
           {WAYS_IN.map((way) => (
@@ -54,7 +56,7 @@ export function StartScreen({ onCareer, onStart, onTutorial, version, dial }) {
               >
                 {way.label}
               </Button>
-              <div className={styles.caption}>{way.caption}</div>
+              <div className={styles.caption}>{tx(way.caption)}</div>
             </div>
           ))}
         </div>

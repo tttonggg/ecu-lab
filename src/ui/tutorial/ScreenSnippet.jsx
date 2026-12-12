@@ -20,6 +20,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { StoreProvider } from '../state/StoreProvider.jsx';
 
 import styles from './ScreenSnippet.module.css';
+import { tx } from '../i18n.js';
 
 /**
  * @typedef {object} Callout
@@ -107,7 +108,7 @@ export function ScreenSnippet({ where, demo, seed, focus, height = 360, callouts
       data-callouts-missing={spots.length === callouts.length ? spots.filter((sp) => sp === null).length : ''}
     >
       <div className={styles.chrome}>
-        <span className={styles.live}>LIVE SCREEN</span>
+        <span className={styles.live}>{tx("LIVE SCREEN")}</span>
         <span className={styles.where}>{where}</span>
       </div>
       <div

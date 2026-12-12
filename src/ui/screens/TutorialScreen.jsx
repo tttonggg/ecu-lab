@@ -20,6 +20,7 @@ import { peaks, stock } from '../tutorial/scenarios.js';
 import { ScreenSnippet } from '../tutorial/ScreenSnippet.jsx';
 
 import styles from './TutorialScreen.module.css';
+import { tf, tx } from '../i18n.js';
 
 /** @param {string} bookId */
 const storeKey = (bookId) => `ecuLab.${bookId}.progress`;
@@ -78,7 +79,7 @@ export function TutorialScreen({ book = TUTORIAL, onDone, onPractice, onCourse }
     return (
       <div className={styles.screen}>
         <div className={styles.bar}>
-          <div className={styles.count}>{book.label} · CONTENTS</div>
+          <div className={styles.count}>{tf('{book} · CONTENTS', { book: tx(book.label) })}</div>
           <Button variant="quiet" size="sm" onClick={onDone}>{book === TUTORIAL ? 'SKIP' : 'CLOSE'}</Button>
         </div>
         <div className={styles.body} ref={top}>
@@ -88,7 +89,7 @@ export function TutorialScreen({ book = TUTORIAL, onDone, onPractice, onCourse }
         </div>
         <div className={styles.actions}>
           <Button size="lg" onClick={() => setAt(progress.at ? resumeAt : 0)}>
-            {progress.at ? `CONTINUE AT ${LESSONS[resumeAt].number}` : 'START'}
+            {progress.at ? tf('CONTINUE AT {n}', { n: LESSONS[resumeAt].number }) : 'START'}
           </Button>
         </div>
       </div>
@@ -106,10 +107,10 @@ export function TutorialScreen({ book = TUTORIAL, onDone, onPractice, onCourse }
   return (
     <div className={styles.screen}>
       <div className={styles.bar}>
-        <div className={styles.count}>{book.label} · {at + 1}/{LESSONS.length}</div>
+        <div className={styles.count}>{tf('{book} · {at}/{total}', { book: tx(book.label), at: at + 1, total: LESSONS.length })}</div>
         <div className={styles.barActions}>
           <Button variant="quiet" size="sm" onClick={() => setAt(null)}>
-            <ListIcon size={14} aria-hidden="true" /> CONTENTS
+            <ListIcon size={14} aria-hidden="true" />  {tx("CONTENTS")}
           </Button>
           <Button variant="quiet" size="sm" onClick={onDone}>{book === TUTORIAL ? 'SKIP' : 'CLOSE'}</Button>
         </div>
@@ -117,22 +118,22 @@ export function TutorialScreen({ book = TUTORIAL, onDone, onPractice, onCourse }
 
       <div className={styles.body} ref={top}>
         <article className={styles.inner} key={lesson.id}>
-          <div className={styles.eyebrow}>{multiChapter ? `CHAPTER ${chapterNo} · ` : ''}{lesson.chapter.title.toUpperCase()}</div>
-          <h1 className={styles.title}><span className={styles.num}>{lesson.number}</span> {lesson.title}</h1>
+          <div className={styles.eyebrow}>{multiChapter ? tf('CHAPTER {n} · ', { n: chapterNo }) : ''}{tx(lesson.chapter.title).toUpperCase()}</div>
+          <h1 className={styles.title}><span className={styles.num}>{lesson.number}</span> {tx(lesson.title)}</h1>
           <Body />
           {mission && onPractice && (
             <div className={styles.practice}>
               <div>
-                <div className={styles.practiceTag}>PRACTICE IN THE GAME</div>
-                <div className={styles.practiceTitle}>{mission.title}</div>
-                <div className={styles.practiceText}>{mission.blurb} A checklist follows you through the game and ticks itself as you go.</div>
+                <div className={styles.practiceTag}>{tx("PRACTICE IN THE GAME")}</div>
+                <div className={styles.practiceTitle}>{tx(mission.title)}</div>
+                <div className={styles.practiceText}>{tx(mission.blurb)}  {tx("A checklist follows you through the game and ticks itself as you go.")}</div>
               </div>
-              <Button onClick={() => onPractice(mission.id)}><Play size={14} aria-hidden="true" /> START PRACTICE</Button>
+              <Button onClick={() => onPractice(mission.id)}><Play size={14} aria-hidden="true" />  {tx("START PRACTICE")}</Button>
             </div>
           )}
           {chapterEnd && multiChapter && (
             <div className={styles.chapterDone} role="status">
-              <Check size={16} aria-hidden="true" /> Chapter {chapterNo} complete: {lesson.chapter.title}.
+              <Check size={16} aria-hidden="true" /> {tf('Chapter {n} complete: {title}.', { n: chapterNo, title: tx(lesson.chapter.title) })}
             </div>
           )}
         </article>
@@ -150,10 +151,10 @@ export function TutorialScreen({ book = TUTORIAL, onDone, onPractice, onCourse }
 
       <div className={styles.actions}>
         <Button size="lg" variant="ghost" onClick={() => setAt(at === 0 ? null : at - 1)}>
-          <ChevronLeft size={16} aria-hidden="true" /> BACK
+          <ChevronLeft size={16} aria-hidden="true" />  {tx("BACK")}
         </Button>
         {last && onCourse && (
-          <Button size="lg" variant="ghost" onClick={onCourse}>OPEN THE COURSE</Button>
+          <Button size="lg" variant="ghost" onClick={onCourse}>{tx("OPEN THE COURSE")}</Button>
         )}
         <Button size="lg" onClick={() => (last ? onDone() : setAt(at + 1))}>
           {last ? book.doneLabel : 'NEXT'}
@@ -173,26 +174,26 @@ export function TutorialScreen({ book = TUTORIAL, onDone, onPractice, onCourse }
 function Contents({ book, read, onOpen, onPractice }) {
   return (
     <>
-      <h1 className={styles.title}>{book.title}</h1>
-      <p className={styles.lede}>{book.lede}</p>
+      <h1 className={styles.title}>{tx(book.title)}</h1>
+      <p className={styles.lede}>{tx(book.lede)}</p>
 
       <div className={styles.outcomes}>
-        <div className={styles.sectionHead}>BY THE END YOU WILL BE ABLE TO</div>
+        <div className={styles.sectionHead}>{tx("BY THE END YOU WILL BE ABLE TO")}</div>
         <ul className={styles.outcomeList}>
-          {book.outcomes.map((o) => <li key={o}>{o}</li>)}
+          {book.outcomes.map((o) => <li key={o}>{tx(o)}</li>)}
         </ul>
-        <div className={styles.sectionHead}>YOU NEED</div>
-        <p className={styles.need}>No car knowledge. Multiplication helps. Sound is optional.</p>
+        <div className={styles.sectionHead}>{tx("YOU NEED")}</div>
+        <p className={styles.need}>{tx("No car knowledge. Multiplication helps. Sound is optional.")}</p>
       </div>
 
       {book.showResult && <EndResult />}
 
-      <nav aria-label={`${book.title} contents`}>
+      <nav aria-label={tf('{title} contents', { title: tx(book.title) })}>
         {book.chapters.map((c, ci) => (
           <section key={c.id} className={styles.chapter}>
             <div className={styles.chapterHead}>
-              <span>{book.chapters.length > 1 ? `${ci + 1} · ` : ''}{c.title}</span>
-              <span className={styles.minutes}>{c.minutes} min</span>
+              <span>{book.chapters.length > 1 ? `${ci + 1} · ` : ''}{tx(c.title)}</span>
+              <span className={styles.minutes}>{tf('{n} min', { n: c.minutes })}</span>
             </div>
             <ul className={styles.lessonList}>
               {c.lessons.map((l) => {
@@ -201,9 +202,9 @@ function Contents({ book, read, onOpen, onPractice }) {
                 const done = read.includes(l.id);
                 return (
                   <li key={l.id}>
-                    <button type="button" className={styles.lessonLink} onClick={() => onOpen(i)} aria-label={`${number} ${l.title}${done ? ', read' : ''}`}>
+                    <button type="button" className={styles.lessonLink} onClick={() => onOpen(i)} aria-label={tf(done ? '{number} {title}, read' : '{number} {title}', { number, title: tx(l.title) })}>
                       <span className={styles.lessonNum}>{number}</span>
-                      <span className={styles.lessonTitle}>{l.title}</span>
+                      <span className={styles.lessonTitle}>{tx(l.title)}</span>
                       {done && <Check size={14} aria-hidden="true" className={styles.tick} />}
                     </button>
                   </li>
@@ -216,16 +217,16 @@ function Contents({ book, read, onOpen, onPractice }) {
 
       {onPractice && (
         <>
-          <div className={styles.sectionHead}>PRACTICE MISSIONS</div>
-          <p className={styles.need}>Hands-on, in the real game. A checklist follows you and ticks itself as you do each step.</p>
+          <div className={styles.sectionHead}>{tx("PRACTICE MISSIONS")}</div>
+          <p className={styles.need}>{tx("Hands-on, in the real game. A checklist follows you and ticks itself as you do each step.")}</p>
           <ul className={styles.missionList}>
             {MISSIONS.map((m) => (
               <li key={m.id} className={styles.mission}>
                 <div>
-                  <div className={styles.practiceTitle}>{m.title}</div>
-                  <div className={styles.practiceText}>{m.blurb}</div>
+                  <div className={styles.practiceTitle}>{tx(m.title)}</div>
+                  <div className={styles.practiceText}>{tx(m.blurb)}</div>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => onPractice(m.id)} aria-label={`Start practice: ${m.title}`}>START</Button>
+                <Button size="sm" variant="ghost" onClick={() => onPractice(m.id)} aria-label={tf('Start practice: {title}', { title: tx(m.title) })}>{tx("START")}</Button>
               </li>
             ))}
           </ul>
@@ -241,7 +242,7 @@ function EndResult() {
   const { hp, tq } = peaks(d);
   return (
     <>
-      <div className={styles.sectionHead}>WHERE YOU ARE GOING</div>
+      <div className={styles.sectionHead}>{tx("WHERE YOU ARE GOING")}</div>
       <ScreenSnippet
         where="DYNO"
         demo={d}

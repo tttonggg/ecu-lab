@@ -20,6 +20,7 @@ import { useSession } from '../../state/StoreProvider.jsx';
 import { statusTone } from '../../theme.js';
 
 import styles from './StatsScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * @typedef {object} Scores
@@ -69,7 +70,7 @@ export function StatsScreen({ active, onToggle, scores, scoresStale = false }) {
             <StatTile label="ENGINEER" value={scores.engineer.score} tone={statusTone(scores.engineer.score)} />
           </div>
         </>
-      ) : <Note>No dyno pull logged yet — head to DYNO and run one.</Note>}
+      ) : <Note>{tx("No dyno pull logged yet — head to DYNO and run one.")}</Note>}
     </BuildSection>
   );
 }

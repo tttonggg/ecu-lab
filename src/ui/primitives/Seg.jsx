@@ -13,6 +13,8 @@
 
 import React from 'react';
 
+import { tx } from '../i18n.js';
+
 import styles from './Seg.module.css';
 
 /**
@@ -37,7 +39,7 @@ export function Seg({ label, options, value, onChange, equal = false }) {
     <div
       className={equal ? `${styles.seg} ${styles.equal}` : styles.seg}
       role="group"
-      aria-label={label}
+      aria-label={tx(label)}
     >
       {options.map(({ id, label: text, icon: Icon }) => (
         <button
@@ -48,7 +50,7 @@ export function Seg({ label, options, value, onChange, equal = false }) {
           onClick={() => onChange(id)}
         >
           {Icon && <Icon size={13} aria-hidden="true" />}
-          {text}
+          {tx(text)}
         </button>
       ))}
     </div>

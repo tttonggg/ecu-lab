@@ -7,7 +7,11 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
+import '@fontsource/ibm-plex-sans-thai/400.css';
+import '@fontsource/ibm-plex-sans-thai/600.css';
+import '@fontsource/ibm-plex-sans-thai/700.css';
 import './ui/tokens.css';
+import './ui/thai.css';
 
 import EcuLab from './ui/EcuLab.jsx';
 import { ErrorBoundary } from './ui/ErrorBoundary.jsx';

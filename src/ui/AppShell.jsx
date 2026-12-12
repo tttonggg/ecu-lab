@@ -52,6 +52,8 @@ import {
   INJECTOR_OPTS, FUEL_CHOICES, blowerCurve, blowerOf, deriveEngine, presetById, tankFuel,
 } from '../sim/index.js';
 import { BUILD_VERSION } from '../version.js';
+import { useI18n } from './I18nProvider.jsx';
+import { tf, tx } from './i18n.js';
 import { Button } from './primitives/Button.jsx';
 import { isApplePlatform } from './commands.js';
 import { TAB_NAMES } from './routing.js';
@@ -114,7 +116,7 @@ const CAREER_NAV_ITEMS = [
  */
 function SideNavInner({ tab, onNavigate, career = false }) {
   return (
-    <nav className={styles.nav} aria-label="Sections">
+    <nav className={styles.nav} aria-label={tx('Sections')}>
       {(career ? CAREER_NAV_ITEMS : NAV_ITEMS).map(({ id, label, icon: Icon }) => (
         <button
           key={id}
@@ -129,7 +131,7 @@ function SideNavInner({ tab, onNavigate, career = false }) {
           onClick={() => onNavigate(id)}
         >
           <Icon size={17} aria-hidden="true" />
-          <span className={styles.navLabel}>{label}</span>
+          <span className={styles.navLabel}>{tx(label)}</span>
         </button>
       ))}
     </nav>
@@ -156,7 +158,7 @@ export const SideNav = React.memo(SideNavInner);
 function StripFieldInner({ label, value, tone }) {
   return (
     <div className={styles.field} data-tour={`strip-${label.toLowerCase().replace(/ /g, '-')}`}>
-      <span className={styles.fieldLabel}>{label}</span>
+      <span className={styles.fieldLabel}>{tx(label)}</span>
       <span className={styles.fieldValue} data-tone={tone}>{value}</span>
     </div>
   );
@@ -176,7 +178,7 @@ function HealthFieldInner({ pct }) {
   const tone = statusTone(pct);
   return (
     <div className={styles.field} data-tour="strip-health">
-      <span className={styles.fieldLabel}>HEALTH</span>
+      <span className={styles.fieldLabel}>{tx('HEALTH')}</span>
       <span className={styles.healthTrack}>
         <span className={styles.healthFill} data-tone={tone} style={{ width: `${pct}%` }} />
       </span>
@@ -201,7 +203,7 @@ function EngineRunLight() {
   // engine starts; see `.run` in AppShell.module.css for how it keeps its width.
   return (
     <span className={styles.run}>
-      {session.live.running && <span>● RUNNING</span>}
+      {session.live.running && <span>{tx('● RUNNING')}</span>}
     </span>
   );
 }
@@ -215,7 +217,7 @@ function EngineRunLight() {
  */
 function fuelLabel(fuel, ethanolPct) {
   if (fuel.flex) return `Flex E${Math.round(ethanolPct ?? 0)}`;
-  return /^\d+$/.test(fuel.label) ? `${fuel.label} oct` : fuel.label;
+  return /^\d+$/.test(fuel.label) ? tf('{n} oct', { n: fuel.label }) : tx(fuel.label);
 }
 
 /**
@@ -239,6 +241,7 @@ function fuelLabel(fuel, ethanolPct) {
  * @returns {React.ReactElement}
  */
 export function StatusStrip({ onTutorial, onRepair, onSearch, onMenu }) {
+  const { locale, setLocale } = useI18n();
   const [build] = useBuild();
   const [session] = useSession();
   const { engineConfig, presetId, turboOn, boostCurve, octaneIdx, injIdx } = build;
@@ -266,7 +269,8 @@ export function StatusStrip({ onTutorial, onRepair, onSearch, onMenu }) {
   );
   const peakBoost = turboOn ? Math.max(...boostCurve) : blowerPeak;
   const apple = isApplePlatform();
-  const induction = turboOn ? 'Turbo' : blower ? 'Supercharged' : 'NA';
+  const induction = tx(turboOn ? 'Turbo' : blower ? 'Supercharged' : 'NA');
+  const nitrous = build.nitrous ? tf(' + {hp} shot', { hp: build.nitrous.shotHp }) : '';
 
   return (
     <div className={styles.strip}>
@@ -277,8 +281,8 @@ export function StatusStrip({ onTutorial, onRepair, onSearch, onMenu }) {
             here at the strip's leading edge, sized for a slim strip rather than a
             transplant of the header's larger type scale — see AppShell.module.css. */}
         <div className={styles.brand}>
-          <span className={styles.brandMaker}>CARIBOU TUNING</span>
-          <span className={styles.brandProduct}>ECU Lab</span>
+          <span className={styles.brandMaker}>{tx('CARIBOU TUNING')}</span>
+          <span className={styles.brandProduct}>{tx('ECU Lab')}</span>
         </div>
         {/* The build line, moved here from the header. Its shape is pinned by
             characterisation.test.jsx and build-store.test.jsx, both of which find it
@@ -289,15 +293,15 @@ export function StatusStrip({ onTutorial, onRepair, onSearch, onMenu }) {
             for a text-based query. */}
         <div className={styles.engine} data-testid="build-line">
           {noEngine
-            ? `No engine chosen yet · ${BUILD_VERSION}`
-            : `${engineName} · ${induction}${build.nitrous ? ` + ${build.nitrous.shotHp} shot` : ''} · ${fuelLabel(FUEL_CHOICES[octaneIdx], build.ethanolPct)} · ${INJECTOR_OPTS[injIdx].label} · ${BUILD_VERSION}`}
+            ? tf('No engine chosen yet · {version}', { version: BUILD_VERSION })
+            : `${engineName} · ${induction}${nitrous} · ${fuelLabel(FUEL_CHOICES[octaneIdx], build.ethanolPct)} · ${INJECTOR_OPTS[injIdx].label} · ${BUILD_VERSION}`}
         </div>
         {/* Grouped so they wrap as one unit — see `.readouts` in AppShell.module.css
             for how the strip fits a phone. */}
         <div className={styles.readouts}>
-          <StripField label="BOOST" value={noEngine ? '—' : turboOn || blower ? `${peakBoost.toFixed(1)} psi` : 'none'} />
+          <StripField label="BOOST" value={noEngine ? '—' : turboOn || blower ? tf('{n} psi', { n: peakBoost.toFixed(1) }) : tx('none')} />
           {noEngine ? <StripField label="HEALTH" value="—" /> : <HealthField pct={overallHealth} />}
-          <StripField label="LAST PULL" value={result ? (roadTest ? 'road test' : `${Math.round(result.peakHp)} whp`) : '—'} />
+          <StripField label="LAST PULL" value={result ? (roadTest ? tx('road test') : tf('{n} whp', { n: Math.round(result.peakHp) })) : '—'} />
           <EngineRunLight />
         </div>
         {/* Icon-only, so the label has to be spelled out: `title` alone leaves a
@@ -308,13 +312,21 @@ export function StatusStrip({ onTutorial, onRepair, onSearch, onMenu }) {
             command palette (issue 63), its tooltip naming the shortcut this platform
             uses (see the Cmd-K handler in EcuLab.jsx). */}
         <div className={styles.actions}>
+          <Button
+            variant="ghost" size="sm"
+            title={locale === 'th' ? 'Switch to English' : 'ใช้ภาษาไทย'}
+            aria-label={locale === 'th' ? 'Switch to English' : 'ใช้ภาษาไทย'}
+            onClick={() => setLocale(locale === 'th' ? 'en' : 'th')}
+          >
+            {locale === 'th' ? 'EN' : 'TH'}
+          </Button>
           {onMenu && (
             <Button variant="ghost" size="sm" title="Main menu" aria-label="Main menu" onClick={onMenu}>
               <Home size={16} aria-hidden="true" />
             </Button>
           )}
           <Button
-            variant="ghost" size="sm" title={`Search (${apple ? '⌘K' : 'Ctrl+K'})`}
+            variant="ghost" size="sm" title={tf('Search ({shortcut})', { shortcut: apple ? '⌘K' : 'Ctrl+K' })}
             aria-label="Search pages and actions" aria-keyshortcuts={apple ? 'Meta+K' : 'Control+K'}
             onClick={onSearch}
           >

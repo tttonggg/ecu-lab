@@ -10,6 +10,7 @@ import React from 'react';
 
 import { T } from './theme.js';
 import { BUILD_VERSION } from '../version.js';
+import { tx } from './i18n.js';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -37,13 +38,13 @@ export class ErrorBoundary extends React.Component {
         padding: 24, gap: 14,
       }}>
         <div style={{ fontSize: 10.5, letterSpacing: 2, color: T.accInk, fontWeight: 800 }}>
-          CARIBOU TUNING · ECU LAB
+          
+          {tx("CARIBOU TUNING · ECU LAB")}
         </div>
-        <div style={{ fontSize: 21, fontWeight: 800 }}>Something broke.</div>
+        <div style={{ fontSize: 21, fontWeight: 800 }}>{tx("Something broke.")}</div>
         <div style={{ fontSize: 13.5, color: T.ink2, lineHeight: 1.65, maxWidth: 520 }}>
-          The app hit an error it could not recover from. Your tune is still in memory
-          until you reload. If you can reproduce this, please open an issue with the
-          message below and what you were doing at the time — that is genuinely useful.
+          
+          {tx("The app hit an error it could not recover from. Your tune is still in memory until you reload. If you can reproduce this, please open an issue with the message below and what you were doing at the time — that is genuinely useful.")}
         </div>
         <pre style={{
           background: T.panel2, border: `1px solid ${T.line}`, borderRadius: 10,
@@ -61,7 +62,8 @@ export class ErrorBoundary extends React.Component {
               color: T.accOn, fontWeight: 800, fontSize: 13.5,
             }}
           >
-            TRY AGAIN
+            
+            {tx("TRY AGAIN")}
           </button>
           <button
             type="button"
@@ -71,7 +73,8 @@ export class ErrorBoundary extends React.Component {
               background: T.panel2, color: T.inkSoft, fontWeight: 700, fontSize: 13.5,
             }}
           >
-            RELOAD
+            
+            {tx("RELOAD")}
           </button>
         </div>
         <div style={{ fontSize: 10.5, color: T.ink2, fontFamily: T.mono }}>{BUILD_VERSION}</div>

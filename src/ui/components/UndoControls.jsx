@@ -19,8 +19,8 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import React from 'react';
 
+import { tf, tx } from '../i18n.js';
 import { ACTIONS } from '../state/reducer.js';
-import { redoLabel, undoLabel } from '../state/history.js';
 import { useHistory } from '../state/StoreProvider.jsx';
 
 import styles from './UndoControls.module.css';
@@ -29,8 +29,10 @@ import styles from './UndoControls.module.css';
 export function UndoControls() {
   const [history, dispatch] = useHistory();
   const { past, future } = history;
-  const undoText = undoLabel(history) ?? 'Nothing to undo';
-  const redoText = redoLabel(history) ?? 'Nothing to redo';
+  const undoTop = past[past.length - 1];
+  const redoTop = future[0];
+  const undoText = undoTop ? tf('Undo {what}', { what: tx(undoTop.label) }) : tx('Nothing to undo');
+  const redoText = redoTop ? tf('Redo {what}', { what: tx(redoTop.label) }) : tx('Nothing to redo');
   return (
     <div className={styles.row}>
       <button

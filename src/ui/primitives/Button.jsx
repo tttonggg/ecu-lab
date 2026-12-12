@@ -15,6 +15,8 @@
 
 import React from 'react';
 
+import { tx } from '../i18n.js';
+
 import styles from './Button.module.css';
 
 /**
@@ -37,6 +39,8 @@ export function Button({
   block = false,
   type = 'button',
   className,
+  title,
+  'aria-label': ariaLabel,
   ...rest
 }) {
   // `className` is pulled out and merged rather than left in `...rest`, so a
@@ -45,10 +49,17 @@ export function Button({
   const classes = [styles.button, styles[variant], styles[size], block && styles.block, className]
     .filter(Boolean)
     .join(' ');
+  const shown = typeof children === 'string' ? tx(children) : children;
 
   return (
-    <button type={type} className={classes} {...rest}>
-      {children}
+    <button
+      type={type}
+      className={classes}
+      title={typeof title === 'string' ? tx(title) : title}
+      aria-label={typeof ariaLabel === 'string' ? tx(ariaLabel) : ariaLabel}
+      {...rest}
+    >
+      {shown}
     </button>
   );
 }

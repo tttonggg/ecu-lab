@@ -35,6 +35,7 @@ import {
   INTAKE_MAF_SCALAR, SPARK_ADDED_DEG, intakeFitted, lessonCol, lessonRow, intakeRetuned, overAdvanced, peaks, pointAt, stock,
 } from './scenarios.js';
 import { ScreenSnippet } from './ScreenSnippet.jsx';
+import { tx } from '../i18n.js';
 
 /** A selected grid cell, as the store holds it. */
 const cell = (rpm, load) => ({ type: 'cell', row: lessonRow(load), col: lessonCol(rpm) });
@@ -77,24 +78,25 @@ function AirPump() {
   return (
     <>
       <Goal learn="know the three decisions an engine computer makes, and which screen holds each one." need="Nothing. No car knowledge is assumed." />
-      <P>An engine is an air pump. However much air it swallows decides how much fuel can be burned, and burning fuel is what makes power. The engine computer (the ECU) makes three decisions, hundreds of times a second:</P>
+      <P>{tx("An engine is an air pump. However much air it swallows decides how much fuel can be burned, and burning fuel is what makes power. The engine computer (the ECU) makes three decisions, hundreds of times a second:")}</P>
       <List items={[
-        <><b>How much air is in the cylinder?</b> It works this out from pressure, temperature and the <K>AIRFLOW</K> table.</>,
-        <><b>How much fuel does that air need?</b> The <K>FUEL</K> table says what mixture to aim for.</>,
-        <><b>When should the spark fire?</b> The <K>SPARK</K> table says how early.</>,
+        <><b>{tx("How much air is in the cylinder?")}</b>  {tx("It works this out from pressure, temperature and the")} <K>{tx("AIRFLOW")}</K> table.</>,
+        <><b>{tx("How much fuel does that air need?")}</b>  {tx("The")} <K>{tx("FUEL")}</K>  {tx("table says what mixture to aim for.")}</>,
+        <><b>{tx("When should the spark fire?")}</b>  {tx("The")} <K>{tx("SPARK")}</K>  {tx("table says how early.")}</>,
       ]} />
-      <P>Tuning means getting those three tables right at every speed and load. Everything else in the game exists to change how much air gets in, or how much of the fuel&apos;s energy you can safely use.</P>
+      <P>{tx("Tuning means getting those three tables right at every speed and load. Everything else in the game exists to change how much air gets in, or how much of the fuel's energy you can safely use.")}</P>
       <Worked title="the engine these lessons use: the Nissan VQ35DE Rev-Up" rows={[
         ['Engine', `${d.derived.displacementL.toFixed(1)} L V${d.derived.cyl}, naturally aspirated`],
         ['Fuel', `${d.fuel.label} octane pump gas`],
         ['Peak power on the dyno', `${hp.hp} whp at ${hp.rpm} RPM`],
         ['Peak torque', `${tq.torque} lb-ft at ${tq.rpm} RPM`],
       ]}>
-        These are the numbers your own first pull will show. They come from the same simulation the game runs, not from a spec sheet.
+        
+        {tx("These are the numbers your own first pull will show. They come from the same simulation the game runs, not from a spec sheet.")}
       </Worked>
-      <Did>You now know the whole job in one sentence: measure the air, add the right fuel, light it at the right moment. Every lesson after this is one of those three, or how to check your work.</Did>
+      <Did>{tx("You now know the whole job in one sentence: measure the air, add the right fuel, light it at the right moment. Every lesson after this is one of those three, or how to check your work.")}</Did>
       <Aside title="Why &ldquo;wheel horsepower&rdquo;?">
-        <p>The dyno measures power at the wheels (whp), after the gearbox and driveline have taken their share. It is lower than the crank figure a maker quotes. Every number in the game is at the wheels unless it says otherwise.</p>
+        <p>{tx("The dyno measures power at the wheels (whp), after the gearbox and driveline have taken their share. It is lower than the crank figure a maker quotes. Every number in the game is at the wheels unless it says otherwise.")}</p>
       </Aside>
     </>
   );
@@ -105,15 +107,15 @@ function FindYourWay() {
   return (
     <>
       <Goal learn="find every part of the game, and read the strip that is always on screen." need="Lesson 1.1." />
-      <P>This is the frame around every screen in the game. It is shown here live, with the engine these lessons use: the Nissan VQ35DE Rev-Up, which you can pick on BUILD.</P>
+      <P>{tx("This is the frame around every screen in the game. It is shown here live, with the engine these lessons use: the Nissan VQ35DE Rev-Up, which you can pick on BUILD.")}</P>
       <ScreenSnippet
         where="Every screen"
         demo={d}
         height={330}
         callouts={[
-          { at: '[data-tour="nav-build"]', text: <><K>BUILD</K> is the hardware: bore, stroke, cam, turbo, fuel system. Change it here and the engine really changes.</> },
-          { at: '[data-tour="nav-tune"]', text: <><K>TUNE</K> is the calibration: the three tables, then the ECU&apos;s own settings.</> },
-          { at: '[data-tour="nav-dyno"]', text: <><K>DYNO</K> measures it. Nothing is known until you pull.</> },
+          { at: '[data-tour="nav-build"]', text: <><K>{tx("BUILD")}</K>  {tx("is the hardware: bore, stroke, cam, turbo, fuel system. Change it here and the engine really changes.")}</> },
+          { at: '[data-tour="nav-tune"]', text: <><K>{tx("TUNE")}</K>  {tx("is the calibration: the three tables, then the ECU's own settings.")}</> },
+          { at: '[data-tour="nav-dyno"]', text: <><K>{tx("DYNO")}</K>  {tx("measures it. Nothing is known until you pull.")}</> },
           { at: '[data-testid="build-line"]', text: 'The build line: engine, induction, fuel, injectors and the game version.' },
           { at: '[data-tour="strip-last-pull"]', text: 'LAST PULL: the peak power of your most recent dyno pull.' },
           { at: '[data-tour="strip-health"]', text: 'HEALTH: knock, heat and pressure wear the engine. The wrench next to it repairs it.' },
@@ -122,15 +124,15 @@ function FindYourWay() {
       >
         <div style={{ height: 320, display: 'flex', flexDirection: 'column' }}>
           <AppShell route={{ view: 'app', tab: 'tune', section: 'airflow' }} onNavigate={() => {}} onTutorial={() => {}} onRepair={() => {}}>
-            <div style={{ padding: 16, color: 'var(--ink-soft)', fontSize: 13 }}>The screen for the tab you pick opens here.</div>
+            <div style={{ padding: 16, color: 'var(--ink-soft)', fontSize: 13 }}>{tx("The screen for the tab you pick opens here.")}</div>
           </AppShell>
         </div>
       </ScreenSnippet>
       <Do steps={[
-        <>Tap each of <K>BUILD</K>, <K>TUNE</K> and <K>DYNO</K> once, to see where things live.</>,
-        <>This course is always on <K>HOME › Learn</K>; the <K>(i)</K> button at the right of the strip opens the five-minute tutorial.</>,
+        <>{tx("Tap each of")} <K>{tx("BUILD")}</K>, <K>{tx("TUNE")}</K> and <K>{tx("DYNO")}</K>  {tx("once, to see where things live.")}</>,
+        <>{tx("This course is always on")} <K>{tx("HOME › Learn")}</K>{tx("; the")} <K>(i)</K>  {tx("button at the right of the strip opens the five-minute tutorial.")}</>,
       ]} />
-      <Did>You know the working order a tuner uses: build it, tune it, measure it. The tabs run in that order, left to right.</Did>
+      <Did>{tx("You know the working order a tuner uses: build it, tune it, measure it. The tabs run in that order, left to right.")}</Did>
     </>
   );
 }
@@ -143,7 +145,7 @@ function AirflowLesson() {
   return (
     <>
       <Goal learn="read the AIRFLOW (VE) table, and work out the air in one cylinder yourself." need="Chapter 1." />
-      <P>The ECU cannot weigh the air going into a cylinder. It works it out from three things it can measure (manifold pressure, air temperature and engine speed) and one it is told: <b>volumetric efficiency</b>, or VE. VE is how completely the cylinder fills compared with its own size. 100% means it took in a full cylinder of air at the pressure in the manifold.</P>
+      <P>{tx("The ECU cannot weigh the air going into a cylinder. It works it out from three things it can measure (manifold pressure, air temperature and engine speed) and one it is told:")} <b>{tx("volumetric efficiency")}</b>{tx(", or VE. VE is how completely the cylinder fills compared with its own size. 100% means it took in a full cylinder of air at the pressure in the manifold.")}</P>
       <ScreenSnippet
         where="TUNE › AIRFLOW"
         demo={d}
@@ -159,8 +161,8 @@ function AirflowLesson() {
       >
         <AirflowScreen veLog={d.veLog} />
       </ScreenSnippet>
-      <P>From the cell, the ECU works out the air with the ideal gas law. It is the same arithmetic in every speed-density ECU:</P>
-      <F>air in one cylinder = VE × cylinder volume × MAP ÷ (R × T)</F>
+      <P>{tx("From the cell, the ECU works out the air with the ideal gas law. It is the same arithmetic in every speed-density ECU:")}</P>
+      <F>{tx("air in one cylinder = VE × cylinder volume × MAP ÷ (R × T)")}</F>
       <Worked title="4500 RPM, full throttle" rows={[
         ['VE from the table', `${n1(a.ve)}%`],
         ['Cylinder volume (3.5 L ÷ 6)', `${a.vCylL.toFixed(3)} L`],
@@ -169,21 +171,21 @@ function AirflowLesson() {
         ['Air density = MAP ÷ (287 × T)', `${a.rho.toFixed(3)} kg/m³`],
         ['Air in one cylinder', `${Math.round(a.mg)} mg`],
       ]}>
-        The game&apos;s own log for this point says {Math.round(a.point.airCharge * 1000)} mg. Same number: the ECU in the game does exactly this sum.
+        The game&apos;s own log for this point says {Math.round(a.point.airCharge * 1000)}  {tx("mg. Same number: the ECU in the game does exactly this sum.")}
       </Worked>
-      <P><b>The most important idea in tuning:</b> VE belongs to the hardware. Typing a bigger number into the table does not put more air in the engine. It only makes the ECU fuel for air that is not there.</P>
+      <P><b>{tx("The most important idea in tuning:")}</b>  {tx("VE belongs to the hardware. Typing a bigger number into the table does not put more air in the engine. It only makes the ECU fuel for air that is not there.")}</P>
       <Do steps={[
-        <>Open <K>TUNE › AIRFLOW</K>.</>,
+        <>{tx("Open")} <K>{tx("TUNE › AIRFLOW")}</K>.</>,
         <>Tap the cell at <K>4500</K> across and <K>100</K> down. It should read {Math.round(a.ve)}.</>,
-        <>Tap <K>DONE</K> without changing it.</>,
+        <>{tx("Tap")} <K>{tx("DONE")}</K>  {tx("without changing it.")}</>,
       ]} />
-      <Did>You read the ECU&apos;s belief about how the engine breathes, and worked out the air it calculates from it. Fuel and power both follow from this number.</Did>
+      <Did>{tx("You read the ECU's belief about how the engine breathes, and worked out the air it calculates from it. Fuel and power both follow from this number.")}</Did>
       <Trouble items={[
-        ['My cell shows a different number.', <>Your engine or tune differs from the one these lessons use. On <K>BUILD</K>, pick <K>Nissan VQ35DE Rev-Up</K> from the prebuilt engines to load it as these numbers have it.</>],
+        ['My cell shows a different number.', <>{tx("Your engine or tune differs from the one these lessons use. On")} <K>{tx("BUILD")}</K>{tx(", pick")} <K>{tx("Nissan VQ35DE Rev-Up")}</K>  {tx("from the prebuilt engines to load it as these numbers have it.")}</>],
         ['The table redrew itself when I changed the cam.', 'That is BUILD showing you what the new cam breathes like. Your ECU still runs the old table until you correct it from a log.'],
       ]} />
       <Aside title="Why kelvin, and why 287?">
-        <p>Gas laws need absolute temperature: at 0 K a gas has no volume, and at 0 °C it plainly does. Add 273.15 to °C. 287 J/(kg·K) is the gas constant for air: a property of air, the same on every engine. Learn articles 7 and the Symbol key go through every symbol.</p>
+        <p>{tx("Gas laws need absolute temperature: at 0 K a gas has no volume, and at 0 °C it plainly does. Add 273.15 to °C. 287 J/(kg·K) is the gas constant for air: a property of air, the same on every engine. Learn articles 7 and the Symbol key go through every symbol.")}</p>
       </Aside>
     </>
   );
@@ -197,7 +199,7 @@ function FuelLesson() {
   return (
     <>
       <Goal learn="read the FUEL table as a mixture target, and follow air into injector time." need="Lesson 2.1." />
-      <P>Once the air is known, fuel is arithmetic. The FUEL table says what mixture to aim for, as an air-fuel ratio. <b>Lambda</b> (λ) is that ratio divided by the fuel&apos;s chemically exact ratio: 1.00 burns all the fuel and all the oxygen; below 1 is rich (spare fuel), above 1 is lean (spare air).</P>
+      <P>{tx("Once the air is known, fuel is arithmetic. The FUEL table says what mixture to aim for, as an air-fuel ratio.")} <b>{tx("Lambda")}</b>  {tx("(λ) is that ratio divided by the fuel's chemically exact ratio: 1.00 burns all the fuel and all the oxygen; below 1 is rich (spare fuel), above 1 is lean (spare air).")}</P>
       <ScreenSnippet
         where="TUNE › FUEL"
         demo={d}
@@ -212,7 +214,7 @@ function FuelLesson() {
       >
         <FuelScreen calAdvice={d.calAdvice} />
       </ScreenSnippet>
-      <F>fuel = air ÷ (λ × the fuel&apos;s exact ratio)     injector time = fuel ÷ injector flow + opening delay</F>
+      <F>{tx("fuel = air ÷ (λ × the fuel's exact ratio) injector time = fuel ÷ injector flow + opening delay")}</F>
       <Worked title="the same cell, 4500 RPM full throttle" rows={[
         ['Air in one cylinder (Lesson 2.1)', `${Math.round(a.mg)} mg`],
         ['Target', `${p.afrCommanded}:1 = λ ${p.lambda}`],
@@ -221,15 +223,15 @@ function FuelLesson() {
         ['Time for one engine cycle at 4500 RPM', `${n1(cycleMs)} ms`],
         ['Duty = open time ÷ cycle time', `${p.duty}%`],
       ]}>
-        The game&apos;s log for this point: {p.fuelMass} mg of fuel and {p.duty}% duty. Duty is the injector&apos;s time budget. Past about 90% there is no time left, and the mixture goes lean whatever the table asks for (Lesson 5.1).
+        The game&apos;s log for this point: {p.fuelMass} mg of fuel and {p.duty}{tx("% duty. Duty is the injector's time budget. Past about 90% there is no time left, and the mixture goes lean whatever the table asks for (Lesson 5.1).")}
       </Worked>
       <Do steps={[
-        <>Open <K>TUNE › FUEL</K> and find the 100 kPa row: it asks for 12.6–13.2:1 across the rev range, richest where torque peaks.</>,
-        <>Find the 40 kPa row: it asks for 14.7:1.</>,
+        <>{tx("Open")} <K>{tx("TUNE › FUEL")}</K>  {tx("and find the 100 kPa row: it asks for 12.6–13.2:1 across the rev range, richest where torque peaks.")}</>,
+        <>{tx("Find the 40 kPa row: it asks for 14.7:1.")}</>,
       ]} />
-      <Did>You followed one cylinder&apos;s air all the way to how long the injector stays open. The ECU never commands &ldquo;fuel&rdquo;: it commands time.</Did>
+      <Did>{tx("You followed one cylinder's air all the way to how long the injector stays open. The ECU never commands “fuel”: it commands time.")}</Did>
       <Trouble items={[
-        ['The engine runs lean or rich on the dyno even though the FUEL table looks right.', <>The FUEL table is only the target. If the mixture misses it, the air estimate is wrong (AIRFLOW, or the MAF on <K>TUNE › SENSORS</K>) or the injectors are not what the ECU thinks (<K>TUNE › INJECTORS</K>). Fix the cause, not the target.</>],
+        ['The engine runs lean or rich on the dyno even though the FUEL table looks right.', <>{tx("The FUEL table is only the target. If the mixture misses it, the air estimate is wrong (AIRFLOW, or the MAF on")} <K>{tx("TUNE › SENSORS")}</K>{tx(") or the injectors are not what the ECU thinks (")}<K>{tx("TUNE › INJECTORS")}</K>{tx("). Fix the cause, not the target.")}</>],
       ]} />
     </>
   );
@@ -242,7 +244,7 @@ function SparkLesson() {
   return (
     <>
       <Goal learn="read the SPARK table, and say what MBT and knock mean for one cell." need="Lessons 2.1 and 2.2." />
-      <P>The mixture takes a few milliseconds to burn, so the spark fires <i>before</i> the piston reaches the top. Too late and the burn chases a piston already on its way down; too early and the pressure pushes against a piston still coming up. The best point is called <b>MBT</b> (minimum advance for best torque): past it, more advance makes no more power, only more risk.</P>
+      <P>{tx("The mixture takes a few milliseconds to burn, so the spark fires")} <i>before</i>  {tx("the piston reaches the top. Too late and the burn chases a piston already on its way down; too early and the pressure pushes against a piston still coming up. The best point is called")} <b>{tx("MBT")}</b>  {tx("(minimum advance for best torque): past it, more advance makes no more power, only more risk.")}</P>
       <ScreenSnippet
         where="TUNE › SPARK"
         demo={d}
@@ -263,17 +265,17 @@ function SparkLesson() {
         ['Half the fuel has burned at', `${p.mfb50}° after top`],
         ['Where torque is best', 'about 8–10° after top'],
       ]}>
-        The spark fires {(p.timing * usPerDeg / 1000).toFixed(2)} ms before the piston reaches the top, so that the burn is half done just after it, where the crank has leverage.
+        The spark fires {(p.timing * usPerDeg / 1000).toFixed(2)}  {tx("ms before the piston reaches the top, so that the burn is half done just after it, where the crank has leverage.")}
       </Worked>
-      <H>Knock: the limit on everything</H>
-      <P>Too much advance, heat or pressure and the last of the mixture explodes on its own instead of burning smoothly. That is knock, and it breaks pistons. The ECU listens for it and takes timing out. In the log you see it as commanded timing and actual timing drifting apart (Lesson 3.3).</P>
+      <H>{tx("Knock: the limit on everything")}</H>
+      <P>{tx("Too much advance, heat or pressure and the last of the mixture explodes on its own instead of burning smoothly. That is knock, and it breaks pistons. The ECU listens for it and takes timing out. In the log you see it as commanded timing and actual timing drifting apart (Lesson 3.3).")}</P>
       <Do steps={[
-        <>Open <K>TUNE › SPARK</K> and select the 4500 RPM, 100 kPa cell.</>,
-        <>Open the advisor (tap its bar on a phone) and read what it says about this cell.</>,
+        <>{tx("Open")} <K>{tx("TUNE › SPARK")}</K>  {tx("and select the 4500 RPM, 100 kPa cell.")}</>,
+        <>{tx("Open the advisor (tap its bar on a phone) and read what it says about this cell.")}</>,
       ]} />
-      <Did>You can now read all three tables. The rest of the game is changing them and measuring what happened.</Did>
+      <Did>{tx("You can now read all three tables. The rest of the game is changing them and measuring what happened.")}</Did>
       <Aside title="Why burn time barely changes with RPM">
-        <p>At 7500 RPM a crank degree lasts a fifth as long as at 1500, yet the burn takes only about a quarter more degrees. Turbulence scales with piston speed, so the flame speeds up nearly as fast as the crank. What really moves the burn is the mixture and the leftover exhaust gas in the cylinder. Learn article 4 goes further.</p>
+        <p>{tx("At 7500 RPM a crank degree lasts a fifth as long as at 1500, yet the burn takes only about a quarter more degrees. Turbulence scales with piston speed, so the flame speeds up nearly as fast as the crank. What really moves the burn is the mixture and the leftover exhaust gas in the cylinder. Learn article 4 goes further.")}</p>
       </Aside>
     </>
   );
@@ -287,7 +289,7 @@ function FirstPull() {
   return (
     <>
       <Goal learn="run a dyno pull and read the two charts it draws." need="Chapter 2." />
-      <P>There is no preview. Press <K>RUN DYNO PULL</K> and the engine sweeps from 1500 RPM to its redline at full throttle, recording every channel at every 100 RPM. That is the only way to find out what a change did, exactly like a real dyno day.</P>
+      <P>{tx("There is no preview. Press")} <K>{tx("RUN DYNO PULL")}</K>  {tx("and the engine sweeps from 1500 RPM to its redline at full throttle, recording every channel at every 100 RPM. That is the only way to find out what a change did, exactly like a real dyno day.")}</P>
       <ScreenSnippet
         where="DYNO › CURVES"
         demo={d}
@@ -304,15 +306,16 @@ function FirstPull() {
         ['Torque at the power peak', `${hp.torque} lb-ft at ${hp.rpm} RPM`],
         ['hp = lb-ft × RPM ÷ 5252', `${hp.torque} × ${hp.rpm} ÷ 5252 = ${(hp.torque * hp.rpm / 5252).toFixed(0)} whp`],
       ]}>
-        Power is torque times speed. That is why the power peak comes later than the torque peak: past {tq.rpm} RPM the torque falls, but more slowly than the speed rises.
+        
+        {tx("Power is torque times speed. That is why the power peak comes later than the torque peak: past")} {tq.rpm}  {tx("RPM the torque falls, but more slowly than the speed rises.")}
       </Worked>
       <Do steps={[
-        <>Open <K>DYNO</K> and press <K>RUN DYNO PULL</K>.</>,
-        <>Check <K>LAST PULL</K> in the strip: about {hp.hp} whp on the stock engine.</>,
+        <>{tx("Open")} <K>{tx("DYNO")}</K>  {tx("and press")} <K>{tx("RUN DYNO PULL")}</K>.</>,
+        <>Check <K>{tx("LAST PULL")}</K> in the strip: about {hp.hp} whp on the stock engine.</>,
       ]} />
-      <Did>You measured the engine. From now on every change gets a pull, and every pull gets compared with the one before.</Did>
+      <Did>{tx("You measured the engine. From now on every change gets a pull, and every pull gets compared with the one before.")}</Did>
       <Trouble items={[
-        ['No sound.', <>Sound is optional. On an iPhone the ring/silent switch mutes web audio; the <K>TEST</K> button on DYNO says whether the browser allowed sound.</>],
+        ['No sound.', <>{tx("Sound is optional. On an iPhone the ring/silent switch mutes web audio; the")} <K>{tx("TEST")}</K>  {tx("button on DYNO says whether the browser allowed sound.")}</>],
         ['My number is not the one above.', 'Something in your build or tune differs from the stock Nissan VQ35DE Rev-Up these lessons use. That is fine: every lesson works on any engine, only the numbers change.'],
       ]} />
     </>
@@ -326,7 +329,7 @@ function PullLog() {
   return (
     <>
       <Goal learn="read a Pull Log entry: what went wrong, why, and what to try." need="Lesson 3.1." />
-      <P>Every pull writes a Pull Log. Read it <i>before</i> you look at the power number. To show you one with something in it, the engine below had {SPARK_ADDED_DEG}° added to every full-throttle spark cell, one of the most common beginner mistakes.</P>
+      <P>Every pull writes a Pull Log. Read it <i>before</i>  {tx("you look at the power number. To show you one with something in it, the engine below had")} {SPARK_ADDED_DEG}{tx("° added to every full-throttle spark cell, one of the most common beginner mistakes.")}</P>
       <ScreenSnippet
         where="DYNO › PULL LOG"
         demo={d}
@@ -341,13 +344,13 @@ function PullLog() {
       >
         <LogScreen />
       </ScreenSnippet>
-      <P>{knock ? <>The entry says: <i>{knock.msg}</i>.</> : null} The fix is on SPARK, and it is specific: which row, which RPM, roughly how far.</P>
+      <P>{knock ? <>{tx("The entry says:")} <i>{knock.msg}</i>.</> : null}  {tx("The fix is on SPARK, and it is specific: which row, which RPM, roughly how far.")}</P>
       <Do steps={[
-        <>After any pull, open <K>DYNO › PULL LOG</K> first.</>,
-        <>For each entry, read <b>Why</b> and <b>Try</b>, and tap the link to the screen it names.</>,
-        <>Change <b>one</b> thing, then pull again.</>,
+        <>{tx("After any pull, open")} <K>{tx("DYNO › PULL LOG")}</K> first.</>,
+        <>{tx("For each entry, read")} <b>{tx("Why")}</b> and <b>{tx("Try")}</b>{tx(", and tap the link to the screen it names.")}</>,
+        <>{tx("Change")} <b>one</b>  {tx("thing, then pull again.")}</>,
       ]} />
-      <Did>You turned a problem into a single change. Change three things at once and you will not know which one worked; that is the habit that separates tuners from people who get lucky.</Did>
+      <Did>{tx("You turned a problem into a single change. Change three things at once and you will not know which one worked; that is the habit that separates tuners from people who get lucky.")}</Did>
       <Trouble items={[
         ['The log is empty.', 'A clean pull. Nothing went wrong that the ECU or the dyno could see: now it is about finding more power, carefully.'],
         ['An entry says it is a hardware limit.', 'No table fixes it: change the part, or ask less of it. Lesson 5.1.'],
@@ -362,7 +365,7 @@ function Datalog() {
   return (
     <>
       <Goal learn="use the datalog to see what the engine really did at one RPM." need="Lesson 3.2." />
-      <P>The log tells you what went wrong; the datalog shows you. Drag through the pull and every channel is there, point by point. Diagnosis lives in the <b>asked → got</b> pairs: what your tables asked for, against what the engine actually ran.</P>
+      <P>{tx("The log tells you what went wrong; the datalog shows you. Drag through the pull and every channel is there, point by point. Diagnosis lives in the")} <b>{tx("asked → got")}</b>  {tx("pairs: what your tables asked for, against what the engine actually ran.")}</P>
       <ScreenSnippet
         where="DYNO › DATALOG"
         demo={d}
@@ -380,12 +383,12 @@ function Datalog() {
         <DataScreen />
       </ScreenSnippet>
       <Do steps={[
-        <>Open <K>DYNO › DATALOG</K> after a pull.</>,
-        <>Drag the slider through the rev range and watch the <b>Timing</b> and <b>Mixture</b> pairs.</>,
+        <>{tx("Open")} <K>{tx("DYNO › DATALOG")}</K>  {tx("after a pull.")}</>,
+        <>{tx("Drag the slider through the rev range and watch the")} <b>{tx("Timing")}</b> and <b>{tx("Mixture")}</b> pairs.</>,
       ]} />
-      <Did>You can now see a problem at the exact RPM it happens, not just read that it happened. That is how you know which cells to change.</Did>
+      <Did>{tx("You can now see a problem at the exact RPM it happens, not just read that it happened. That is how you know which cells to change.")}</Did>
       <Aside title="The other gauges">
-        <p>INJ DUTY is the injector time budget (past about 90% the mixture leans on its own). EGT is exhaust temperature, raised by retarded timing and lean mixture. PEAK P is the cylinder pressure the piston and bearings carry. Learn article 14 explains every column.</p>
+        <p>{tx("INJ DUTY is the injector time budget (past about 90% the mixture leans on its own). EGT is exhaust temperature, raised by retarded timing and lean mixture. PEAK P is the cylinder pressure the piston and bearings carry. Learn article 14 explains every column.")}</p>
       </Aside>
     </>
   );
@@ -398,7 +401,7 @@ function OneThing() {
   return (
     <>
       <Goal learn="fix a knock problem with one change, and prove it with a second pull." need="Lessons 3.2 and 3.3." />
-      <P>This is the loop every tuner runs, from the first pull to the last: <b>pull → read the log → change one thing → pull again → compare</b>.</P>
+      <P>{tx("This is the loop every tuner runs, from the first pull to the last:")} <b>{tx("pull → read the log → change one thing → pull again → compare")}</b>.</P>
       <ScreenSnippet
         where="TUNE › SPARK"
         demo={d}
@@ -417,14 +420,15 @@ function OneThing() {
         [`+${SPARK_ADDED_DEG}° at full throttle`, `${d.result.peakHp} whp, knock ${knock ? `${knock.rpmStart}–${knock.rpmEnd} RPM` : ''}`],
         ['Following the log (take it back out)', `${s.result.peakHp} whp, clean`],
       ]}>
-        More advance bought nothing. On 91 this engine knocks before it reaches best torque (MBT) through most of the rev range, as a real 10.3:1 engine on pump fuel does, so the knock control took the extra timing straight back out: the same power, with the pistons being hammered the whole way. The best spark is not the most aggressive; it is MBT, or the knock limit if the engine knocks first. Here the knock limit comes first below about 6000 RPM: this engine's full-throttle spark is set by its fuel, not by best torque.
+        
+        {tx("More advance bought nothing. On 91 this engine knocks before it reaches best torque (MBT) through most of the rev range, as a real 10.3:1 engine on pump fuel does, so the knock control took the extra timing straight back out: the same power, with the pistons being hammered the whole way. The best spark is not the most aggressive; it is MBT, or the knock limit if the engine knocks first. Here the knock limit comes first below about 6000 RPM: this engine's full-throttle spark is set by its fuel, not by best torque.")}
       </Worked>
       <Do steps={[
-        <>On <K>TUNE › SPARK</K>, tap the <K>100</K> row label to select the row, then press <K>+1</K> {SPARK_ADDED_DEG} times.</>,
-        <>Pull. Read the knock entry in the Pull Log.</>,
-        <>Select the row again and press <K>-1</K> until the log comes back clean. Pull again.</>,
+        <>On <K>{tx("TUNE › SPARK")}</K>, tap the <K>100</K> row label to select the row, then press <K>+1</K> {SPARK_ADDED_DEG} times.</>,
+        <>{tx("Pull. Read the knock entry in the Pull Log.")}</>,
+        <>{tx("Select the row again and press")} <K>-1</K>  {tx("until the log comes back clean. Pull again.")}</>,
       ]} />
-      <Did>You found the knock limit on this fuel by experiment, the way it is found on a real dyno, and you know how to back off from it.</Did>
+      <Did>{tx("You found the knock limit on this fuel by experiment, the way it is found on a real dyno, and you know how to back off from it.")}</Did>
       <Trouble items={[
         ['The row will not select.', 'Tap the row label (the kPa number on the left), not a cell. SELECT RANGE lets you drag across cells instead.'],
         ['I pressed the wrong thing.', 'Every table has undo and redo (the arrows above it).'],
@@ -441,7 +445,7 @@ function BoltOn() {
   return (
     <>
       <Goal learn="see what a bolt-on does before any retune, and recognise its two symptoms." need="Chapter 3." />
-      <P>A cold air intake is the classic first mod. It changes two things at once: the engine breathes a little better (VE goes up), and its bigger housing changes what the airflow sensor (the MAF) reads. The ECU knows neither. It keeps running the old tables.</P>
+      <P>{tx("A cold air intake is the classic first mod. It changes two things at once: the engine breathes a little better (VE goes up), and its bigger housing changes what the airflow sensor (the MAF) reads. The ECU knows neither. It keeps running the old tables.")}</P>
       <ScreenSnippet
         where="DYNO › PULL LOG"
         demo={d}
@@ -454,9 +458,9 @@ function BoltOn() {
       >
         <LogScreen />
       </ScreenSnippet>
-      <P><b>Symptom one: the MAF reads low.</b> The bigger housing makes the same airflow read about 10% less, so the ECU fuels for less air than there is, and the engine runs lean.</P>
-      <P><b>Symptom two: the VE table is out of date.</b> The engine breathes a few percent better than the table says, so there is more air than the ECU calculated from AIRFLOW too. It is too small to earn a log entry of its own (the lean warning is for mixtures past 15.2:1, where damage starts), which is exactly why a tuner reads the wideband against the target on every pull, not just the warnings.</P>
-      <Did>You have seen the most common situation in real tuning: new hardware, old calibration. The next two lessons fix each symptom where it lives.</Did>
+      <P><b>{tx("Symptom one: the MAF reads low.")}</b>  {tx("The bigger housing makes the same airflow read about 10% less, so the ECU fuels for less air than there is, and the engine runs lean.")}</P>
+      <P><b>{tx("Symptom two: the VE table is out of date.")}</b>  {tx("The engine breathes a few percent better than the table says, so there is more air than the ECU calculated from AIRFLOW too. It is too small to earn a log entry of its own (the lean warning is for mixtures past 15.2:1, where damage starts), which is exactly why a tuner reads the wideband against the target on every pull, not just the warnings.")}</P>
+      <Did>{tx("You have seen the most common situation in real tuning: new hardware, old calibration. The next two lessons fix each symptom where it lives.")}</Did>
     </>
   );
 }
@@ -471,8 +475,8 @@ function VeFromLogs() {
   return (
     <>
       <Goal learn="correct the VE table from a log, and follow the maths for one cell." need="Lesson 4.1." />
-      <P>No tuner can see an engine&apos;s true VE. What they can see is the wideband: where the mixture the engine got differs from the one the table asked for, the ECU&apos;s air estimate was off by that ratio. Real tuning software (HP Tuners&apos; VE histograms, Holley&apos;s learn, Haltech&apos;s quick-tune) all run on this one line:</P>
-      <F>VE new = VE × (λ measured ÷ λ target) × fuel trims × MAF factor</F>
+      <P>{tx("No tuner can see an engine's true VE. What they can see is the wideband: where the mixture the engine got differs from the one the table asked for, the ECU's air estimate was off by that ratio. Real tuning software (HP Tuners' VE histograms, Holley's learn, Haltech's quick-tune) all run on this one line:")}</P>
+      <F>{tx("VE new = VE × (λ measured ÷ λ target) × fuel trims × MAF factor")}</F>
       <ScreenSnippet
         where="TUNE › AIRFLOW"
         demo={d}
@@ -498,23 +502,23 @@ function VeFromLogs() {
           ['New VE', `${n1(table)} × ${m.ratio.toFixed(3)} = ${n1(table * m.ratio)}%`],
           ['Applying half', `${n1(table + (table * m.ratio - table) / 2)}%`],
         ]}>
-          The wideband alone says the engine got {((m.lambdaRatio - 1) * 100).toFixed(0)}% more air than planned. Most of that is the MAF misreading, not the engine breathing better. With the MAF part taken out, the log asks for {((m.ratio - 1) * 100).toFixed(1)}%, and the intake really did raise VE here by {((truth / table - 1) * 100).toFixed(1)}%. Folding the MAF&apos;s 10% into VE would have to be undone the moment the MAF was fixed.
+          The wideband alone says the engine got {((m.lambdaRatio - 1) * 100).toFixed(0)}{tx("% more air than planned. Most of that is the MAF misreading, not the engine breathing better. With the MAF part taken out, the log asks for")} {((m.ratio - 1) * 100).toFixed(1)}%, and the intake really did raise VE here by {((truth / table - 1) * 100).toFixed(1)}{tx("%. Folding the MAF's 10% into VE would have to be undone the moment the MAF was fixed.")}
         </Worked>
       )}
       <Do steps={[
-        <>Fit <K>Cold Air Intake</K> on <K>BUILD › INDUCTION</K>, then run a pull.</>,
-        <>Open <K>TUNE › AIRFLOW</K>. Under the table, <K>CORRECT VE FROM LOGS</K> now has samples.</>,
-        <>Select the 5500 RPM, 100 kPa cell and open the advisor to see its maths.</>,
-        <>Press <K>APPLY HALF</K>. Pull again, and repeat until the panel says every cell is within 2%.</>,
+        <>{tx("Fit")} <K>{tx("Cold Air Intake")}</K> on <K>{tx("BUILD › INDUCTION")}</K>{tx(", then run a pull.")}</>,
+        <>{tx("Open")} <K>{tx("TUNE › AIRFLOW")}</K>{tx(". Under the table,")} <K>{tx("CORRECT VE FROM LOGS")}</K>  {tx("now has samples.")}</>,
+        <>{tx("Select the 5500 RPM, 100 kPa cell and open the advisor to see its maths.")}</>,
+        <>{tx("Press")} <K>{tx("APPLY HALF")}</K>{tx(". Pull again, and repeat until the panel says every cell is within 2%.")}</>,
       ]} />
-      <Did>You corrected a speed-density table from a wideband log, the way it is done on real cars, and you can check the software&apos;s working by hand.</Did>
+      <Did>{tx("You corrected a speed-density table from a wideband log, the way it is done on real cars, and you can check the software's working by hand.")}</Did>
       <Trouble items={[
         ['The panel says the last pull is out of date.', 'A log only describes the tune it was taken on. Anything you change after a pull (the table, the MAF scalar, a part) makes it stale. Run another pull.'],
         ['It found no samples.', 'The pull was part-throttle (set DYNO load back to 100 kPa), or every point was excluded: nitrous, injectors at their limit, protection and fuel cut are left out on purpose.'],
         ['The error came back after I applied it.', 'Applying half leaves half: that is the point. Pull again and apply again. It converges in two or three passes.'],
       ]} />
       <Aside title="Why only half?">
-        <p>Each logged point is shared among the four cells around it, and the mixture itself moves a little between cells. Trusting one pass completely tends to overshoot. Half-steps converge without overshooting, and the game resets the fuel trims when you apply, because they had been covering the same error. Learn article 42 goes through the whole method.</p>
+        <p>{tx("Each logged point is shared among the four cells around it, and the mixture itself moves a little between cells. Trusting one pass completely tends to overshoot. Half-steps converge without overshooting, and the game resets the fuel trims when you apply, because they had been covering the same error. Learn article 42 goes through the whole method.")}</p>
       </Aside>
     </>
   );
@@ -526,7 +530,7 @@ function MafLesson() {
   return (
     <>
       <Goal learn="rescale the MAF after an intake change, and know when the MAF matters." need="Lesson 4.2." />
-      <P>This game&apos;s ECU blends two air estimates: speed-density (MAP and the VE table) and the airflow sensor, the MAF. The MAF measures the air directly, but only through a curve calibrated for the stock housing. Fit a bigger housing and the same air reads differently.</P>
+      <P>{tx("This game's ECU blends two air estimates: speed-density (MAP and the VE table) and the airflow sensor, the MAF. The MAF measures the air directly, but only through a curve calibrated for the stock housing. Fit a bigger housing and the same air reads differently.")}</P>
       <ScreenSnippet
         where="TUNE › SENSORS"
         demo={d}
@@ -544,13 +548,14 @@ function MafLesson() {
         ['MAF reads', 'about 90% of the real air'],
         ['Scalar that cancels it', `1 ÷ 0.90 ≈ ${INTAKE_MAF_SCALAR.toFixed(2)}`],
       ]}>
-        The Pull Log&apos;s MAF entry names this number too. After setting it, pull again: the MAF line on this page should sit near zero.
+        
+        {tx("The Pull Log's MAF entry names this number too. After setting it, pull again: the MAF line on this page should sit near zero.")}
       </Worked>
       <Do steps={[
-        <>Open <K>TUNE › SENSORS</K> and drag the <K>MAF Scalar</K> to {INTAKE_MAF_SCALAR.toFixed(2)}.</>,
-        <>Pull again. The MAF entry should be gone from the Pull Log.</>,
+        <>Open <K>{tx("TUNE › SENSORS")}</K> and drag the <K>{tx("MAF Scalar")}</K> to {INTAKE_MAF_SCALAR.toFixed(2)}.</>,
+        <>{tx("Pull again. The MAF entry should be gone from the Pull Log.")}</>,
       ]} />
-      <Did>You fixed the sensor, not the symptom. If you had richened the FUEL table instead, the car would run right at full throttle and wrong everywhere the MAF matters.</Did>
+      <Did>{tx("You fixed the sensor, not the symptom. If you had richened the FUEL table instead, the car would run right at full throttle and wrong everywhere the MAF matters.")}</Did>
     </>
   );
 }
@@ -562,7 +567,7 @@ function Compare() {
   return (
     <>
       <Goal learn="prove a retune worked, with numbers." need="Lessons 4.1 to 4.3." />
-      <P>A retune is not finished until a pull says so. Here is the whole job, measured by the game:</P>
+      <P>{tx("A retune is not finished until a pull says so. Here is the whole job, measured by the game:")}</P>
       <Worked title="cold air intake, start to finish" rows={[
         ['Stock', `${s.result.peakHp} whp · clean log`],
         ['Intake fitted, nothing retuned', `${f.result.peakHp} whp · ${f.result.events.map((e) => e.type).join(', ') || 'clean'}`],
@@ -571,8 +576,8 @@ function Compare() {
         The part was worth {r.result.peakHp - s.result.peakHp} whp.{' '}
         {r.result.peakHp > f.result.peakHp
           ? <>{r.result.peakHp - f.result.peakHp} of that only arrived once it was tuned for.</>
-          : <>Untuned it showed {f.result.peakHp - r.result.peakHp >= 1 ? `${f.result.peakHp - r.result.peakHp} whp more` : 'about the same'}, because it was running lean of its full-throttle target: a leaner flame releases a little more heat, and the margin against knock and burnt valves pays for it.</>}
-        {' '}The retune is what makes the gain safe to drive on, which is why real shops sell the tune with the part.
+          : <>Untuned it showed {f.result.peakHp - r.result.peakHp >= 1 ? `${f.result.peakHp - r.result.peakHp} whp more` : 'about the same'}{tx(", because it was running lean of its full-throttle target: a leaner flame releases a little more heat, and the margin against knock and burnt valves pays for it.")}</>}
+        {' '}{tx("The retune is what makes the gain safe to drive on, which is why real shops sell the tune with the part.")}
       </Worked>
       <ScreenSnippet
         where="DYNO › PULL LOG"
@@ -583,10 +588,10 @@ function Compare() {
         <LogScreen />
       </ScreenSnippet>
       <Do steps={[
-        <>After your retune pull, look at the curves on <K>DYNO</K>: the previous pull is drawn dashed behind the new one, labelled <K>Prev</K>.</>,
-        <>To compare against one particular pull instead, pin it on <K>DYNO › HISTORY</K>.</>,
+        <>{tx("After your retune pull, look at the curves on")} <K>{tx("DYNO")}</K>{tx(": the previous pull is drawn dashed behind the new one, labelled")} <K>{tx("Prev")}</K>.</>,
+        <>{tx("To compare against one particular pull instead, pin it on")} <K>{tx("DYNO › HISTORY")}</K>.</>,
       ]} />
-      <Did>You did a complete, real-world tuning job: fitted a part, read its symptoms, fixed each where it lives, and proved it with a pull. That is the job.</Did>
+      <Did>{tx("You did a complete, real-world tuning job: fitted a part, read its symptoms, fixed each where it lives, and proved it with a pull. That is the job.")}</Did>
     </>
   );
 }
@@ -600,7 +605,7 @@ function Limits() {
   return (
     <>
       <Goal learn="tell a calibration fault from a hardware limit." need="Chapters 3 and 4." />
-      <P>Knock, a wrong mixture target and a misread airflow sensor are calibration faults: the tables and settings fix them completely. Some things no table can touch: injectors out of time, valves floating, a turbo past its limit. The log says which kind it is.</P>
+      <P>{tx("Knock, a wrong mixture target and a misread airflow sensor are calibration faults: the tables and settings fix them completely. Some things no table can touch: injectors out of time, valves floating, a turbo past its limit. The log says which kind it is.")}</P>
       <ScreenSnippet
         where="DYNO › PULL LOG"
         demo={d}
@@ -613,12 +618,12 @@ function Limits() {
       >
         <LogScreen />
       </ScreenSnippet>
-      {fuelEv && <P>At high RPM the injectors are open {fuelEv.msg.match(/\d+% duty/)?.[0] ?? 'almost all the time'}: there is no time left in the cycle to add fuel, so the mixture leans whatever the FUEL table says.</P>}
+      {fuelEv && <P>At high RPM the injectors are open {fuelEv.msg.match(/\d+% duty/)?.[0] ?? 'almost all the time'}{tx(": there is no time left in the cycle to add fuel, so the mixture leans whatever the FUEL table says.")}</P>}
       <Do steps={[
-        <>If the log names a hardware limit, change the part on <K>BUILD</K> (here, bigger injectors on <K>BUILD › FUEL SYSTEM</K>), then tell the ECU on <K>TUNE › INJECTORS</K>.</>,
+        <>{tx("If the log names a hardware limit, change the part on")} <K>{tx("BUILD")}</K>  {tx("(here, bigger injectors on")} <K>{tx("BUILD › FUEL SYSTEM")}</K>{tx("), then tell the ECU on")} <K>{tx("TUNE › INJECTORS")}</K>.</>,
         'Or ask less of it: less boost, a milder fuel, a lower rev limit.',
       ]} />
-      <Did>You know when to stop tuning and start wrenching. That judgement saves real engines.</Did>
+      <Did>{tx("You know when to stop tuning and start wrenching. That judgement saves real engines.")}</Did>
     </>
   );
 }
@@ -627,15 +632,15 @@ function TheRest() {
   return (
     <>
       <Goal learn="know what the rest of the game is for, and when you need it." need="Nothing new." />
-      <H>The rest of TUNE</H>
-      <P>Real ECUs have far more than three tables: corrections for temperature and altitude, and controllers for boost, cams, idle, knock and protection. They are on TUNE, in the second row. Every one starts at a working factory setting. Change one and an amber dot marks it; <K>Factory</K> puts a page back. Leave them alone until a log sends you there; a numbered badge on a TUNE page means the last pull&apos;s log points at it.</P>
-      <H>The ECU only knows what it measures</H>
-      <P>Fit a sensor on BUILD and tell the ECU a different one on TUNE › SENSORS, and it acts on a wrong number without knowing. The classic: a 1-bar MAP sensor on a turbo engine never sees boost, and fuels too little under it. Each page warns you when the two differ.</P>
-      <H>LIVE</H>
-      <P>The ECU running in real time. Start the engine, rev it, watch idle hold when the A/C switches on, try launch control, break a sensor on purpose and see what the protections do. Its datalog records every channel, and TUNE › AIRFLOW corrects part-throttle VE from it the same way it does from a pull.</P>
-      <H>DRAG and the scores</H>
-      <P>Every pull is graded on Tuning (how clean the calibration is) and Engineer (how sound the build is), combined with real output into a Pull Score with no ceiling. On DRAG the engine goes into a car: trap speed measures power, the 60-foot time measures traction, and the fastest engine does not always win.</P>
-      <Did>You have seen every part of the game and know which lesson to come back to for each.</Did>
+      <H>{tx("The rest of TUNE")}</H>
+      <P>{tx("Real ECUs have far more than three tables: corrections for temperature and altitude, and controllers for boost, cams, idle, knock and protection. They are on TUNE, in the second row. Every one starts at a working factory setting. Change one and an amber dot marks it;")} <K>{tx("Factory")}</K>  {tx("puts a page back. Leave them alone until a log sends you there; a numbered badge on a TUNE page means the last pull's log points at it.")}</P>
+      <H>{tx("The ECU only knows what it measures")}</H>
+      <P>{tx("Fit a sensor on BUILD and tell the ECU a different one on TUNE › SENSORS, and it acts on a wrong number without knowing. The classic: a 1-bar MAP sensor on a turbo engine never sees boost, and fuels too little under it. Each page warns you when the two differ.")}</P>
+      <H>{tx("LIVE")}</H>
+      <P>{tx("The ECU running in real time. Start the engine, rev it, watch idle hold when the A/C switches on, try launch control, break a sensor on purpose and see what the protections do. Its datalog records every channel, and TUNE › AIRFLOW corrects part-throttle VE from it the same way it does from a pull.")}</P>
+      <H>{tx("DRAG and the scores")}</H>
+      <P>{tx("Every pull is graded on Tuning (how clean the calibration is) and Engineer (how sound the build is), combined with real output into a Pull Score with no ceiling. On DRAG the engine goes into a car: trap speed measures power, the 60-foot time measures traction, and the fastest engine does not always win.")}</P>
+      <Did>{tx("You have seen every part of the game and know which lesson to come back to for each.")}</Did>
     </>
   );
 }
@@ -644,14 +649,14 @@ function NextSteps() {
   return (
     <>
       <Goal learn="know where to go next." />
-      <P>You can read the three tables, run a pull, read its log and datalog, fix knock, retune after a hardware change with the same maths real software uses, and tell a calibration fault from a hardware limit. That is the core of engine tuning.</P>
-      <H>Practise</H>
-      <P>The practice missions (below) put you in the real game with a checklist that ticks itself as you go. Start with <b>Your first pull</b>.</P>
-      <H>Go deeper</H>
-      <P>HOME › Learn How It Works has the whole subject in numbered articles. Good next reads: 12 (the tuning loop), 14 (every datalog column), 42 (correcting VE from logs, in depth), 44 (troubleshooting by symptom) and 45 (a full worked session).</P>
-      <H>Real cars</H>
-      <P>CAREER gives you a tuning shop of your own. Customers bring cars with real faults and describe what the car does, not what is wrong with it. Every fault is one this course taught you to diagnose. Training opens more of the ECU, and a dyno, more lifts and better tools open bigger jobs.</P>
-      <Did>That is the course done. The loop is always the same: build it, set the tables, pull it, read the log, change one thing.</Did>
+      <P>{tx("You can read the three tables, run a pull, read its log and datalog, fix knock, retune after a hardware change with the same maths real software uses, and tell a calibration fault from a hardware limit. That is the core of engine tuning.")}</P>
+      <H>{tx("Practise")}</H>
+      <P>{tx("The practice missions (below) put you in the real game with a checklist that ticks itself as you go. Start with")} <b>{tx("Your first pull")}</b>.</P>
+      <H>{tx("Go deeper")}</H>
+      <P>{tx("HOME › Learn How It Works has the whole subject in numbered articles. Good next reads: 12 (the tuning loop), 14 (every datalog column), 42 (correcting VE from logs, in depth), 44 (troubleshooting by symptom) and 45 (a full worked session).")}</P>
+      <H>{tx("Real cars")}</H>
+      <P>{tx("CAREER gives you a tuning shop of your own. Customers bring cars with real faults and describe what the car does, not what is wrong with it. Every fault is one this course taught you to diagnose. Training opens more of the ECU, and a dyno, more lifts and better tools open bigger jobs.")}</P>
+      <Did>{tx("That is the course done. The loop is always the same: build it, set the tables, pull it, read the log, change one thing.")}</Did>
     </>
   );
 }

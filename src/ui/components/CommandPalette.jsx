@@ -19,10 +19,21 @@ import React from 'react';
 
 import { matchCommands } from '../commands.js';
 
+import { tf, tx } from '../i18n.js';
+
 import styles from './CommandPalette.module.css';
 import { headerHiding } from './inert.js';
 
 /** @typedef {import('../commands.js').Command} Command */
+
+/** Undo and redo names are built as `Undo ${label}`. English stays that sentence. */
+function showCommand(label) {
+  const undo = /^Undo (.+)$/.exec(label);
+  if (undo) return tf('Undo {what}', { what: tx(undo[1]) });
+  const redo = /^Redo (.+)$/.exec(label);
+  if (redo) return tf('Redo {what}', { what: tx(redo[1]) });
+  return tx(label);
+}
 
 /**
  * @param {object} props
@@ -143,7 +154,7 @@ export function CommandPalette({ open, onClose, commands }) {
   };
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} aria-label="Command palette"
+    <dialog ref={dialogRef} className={styles.dialog} aria-label={tx('Command palette')}
       onMouseDown={onDialogMouseDown} onClick={onDialogClick}
     >
       <div className={styles.panel}>
@@ -156,12 +167,12 @@ export function CommandPalette({ open, onClose, commands }) {
           aria-expanded={results.length > 0}
           aria-controls={listId}
           aria-activedescendant={results.length ? optionId(current) : undefined}
-          placeholder="Go to a page or run an action…"
+          placeholder={tx('Go to a page or run an action…')}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setActiveId(null); }}
           onKeyDown={onKeyDown}
         />
-        <ul id={listId} role="listbox" aria-label="Results" className={styles.list}>
+        <ul id={listId} role="listbox" aria-label={tx('Results')} className={styles.list}>
           {results.map((c, i) => (
             // Focus stays in the input (combobox pattern), so the options take clicks only.
             <li
@@ -174,14 +185,14 @@ export function CommandPalette({ open, onClose, commands }) {
               onClick={() => runAt(i)}
             >
               <span className={styles.label}>
-                {c.context && <span className={styles.context}>{c.context} › </span>}
-                {c.label}
+                {c.context && <span className={styles.context}>{tx(c.context)} › </span>}
+                {showCommand(c.label)}
               </span>
-              <span className={styles.kind}>{c.kind === 'page' ? 'Page' : 'Action'}</span>
+              <span className={styles.kind}>{tx(c.kind === 'page' ? 'Page' : 'Action')}</span>
             </li>
           ))}
         </ul>
-        {!results.length && <p className={styles.empty}>No matches</p>}
+        {!results.length && <p className={styles.empty}>{tx('No matches')}</p>}
       </div>
     </dialog>
   );

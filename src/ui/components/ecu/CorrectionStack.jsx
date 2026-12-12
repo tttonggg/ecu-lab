@@ -8,6 +8,7 @@
 
 import React from 'react';
 
+import { tx } from '../../i18n.js';
 import styles from './CorrectionStack.module.css';
 
 /**
@@ -28,7 +29,7 @@ export function CorrectionStack({ breakdown, result = {} }) {
     <div className={styles.wrap}>
       {cols.map((c) => (
         <div key={c.key} className={styles.col}>
-          <div className={styles.title}>{c.title}</div>
+          <div className={styles.title}>{tx(c.title)}</div>
           <ol className={styles.list}>
             {breakdown[c.key].map((s, i) => (
               <li key={i} className={styles.row} data-base={i === 0 || undefined}>
@@ -41,7 +42,7 @@ export function CorrectionStack({ breakdown, result = {} }) {
             ))}
             {c.final && (
               <li className={styles.row} data-final>
-                <span className={styles.label}>{c.final.label}</span>
+                <span className={styles.label}>{tx(c.final.label)}</span>
                 <span className={styles.value}>{fmt(c.final.value, c.final.unit)}<span className={styles.unit}>{c.final.unit ?? c.unit}</span></span>
               </li>
             )}

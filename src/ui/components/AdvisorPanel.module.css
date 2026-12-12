@@ -34,8 +34,8 @@
 }
 
 .eyebrow {
-  font-size: 10px;
-  letter-spacing: 1px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
   font-weight: 800;
   color: var(--ink2);
 }
@@ -43,6 +43,7 @@
 .headline {
   flex: 1;
   font-size: var(--fs-sm);
+  line-height: 1.45;
   color: var(--advisor-accent);
 }
 
@@ -61,7 +62,7 @@
   margin-top: var(--sp-md);
   font-size: var(--fs-sm);
   color: var(--ink2);
-  line-height: 1.55;
+  line-height: 1.65;
 }
 
 .panel[data-open='true'] .body {

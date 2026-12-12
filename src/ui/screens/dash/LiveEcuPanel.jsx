@@ -23,6 +23,7 @@ import { useBuild, useSession } from '../../state/StoreProvider.jsx';
 import { T } from '../../theme.js';
 
 import styles from './LiveEcuPanel.module.css';
+import { tx } from '../../i18n.js';
 
 /** Series colours for the logger's small multiples: data hues, never status colours. */
 const SERIES = [T.acc, T.cyan, T.violet, T.ink2];
@@ -71,7 +72,7 @@ export function LiveEcuPanel() {
 
   return (
     <Panel style={{ background: T.panel, marginBottom: 10 }}>
-      <Eyebrow icon={Cpu}>Engine management</Eyebrow>
+      <Eyebrow icon={Cpu}>{tx("Engine management")}</Eyebrow>
 
       {row && live.running ? (
         <div className={styles.tiles}>
@@ -88,13 +89,13 @@ export function LiveEcuPanel() {
             : <StatTile label="Bottle" value="empty" tone="danger" />)}
         </div>
       ) : (
-        <p className={styles.muted}>Start the engine to see the ECU's controllers at work.</p>
+        <p className={styles.muted}>{tx("Start the engine to see the ECU's controllers at work.")}</p>
       )}
       {e?.limp && <div className={styles.limp}>LIMP MODE — {e.limp}. Reduced power until it clears.</div>}
 
       <div className={styles.slots}>
         <MapSlots compact />
-        <span className={styles.hint}>Switch maps on the fly — the engine runs the new calibration on its next step.</span>
+        <span className={styles.hint}>{tx("Switch maps on the fly — the engine runs the new calibration on its next step.")}</span>
       </div>
 
       <div className={styles.loads}>
@@ -114,10 +115,10 @@ export function LiveEcuPanel() {
       </div>
 
       <div className={styles.sectionHead}>
-        <span>DATA LOG</span>
+        <span>{tx("DATA LOG")}</span>
         <span className={styles.flex} />
         <button type="button" className={styles.chip} aria-pressed={!!frozen} onClick={() => setFrozen(frozen ? null : [...(e?.log ?? [])])}>{frozen ? 'Resume' : 'Pause'}</button>
-        <button type="button" className={styles.chip} onClick={exportCsv} disabled={!e?.log?.length}>Export CSV</button>
+        <button type="button" className={styles.chip} onClick={exportCsv} disabled={!e?.log?.length}>{tx("Export CSV")}</button>
       </div>
       <div className={styles.channels} role="group" aria-label="Logged channels shown">
         {LOG_CHANNELS.filter((c) => c.id !== 't' && (kit || !['nitrous', 'bottle'].includes(c.id)) && (blowerFitted || c.id !== 'blowerRpm') && (portKitFitted || !['portPw', 'portDuty'].includes(c.id))).map((c) => (
@@ -139,18 +140,18 @@ export function LiveEcuPanel() {
             </ResponsiveContainer>
           </div>
         );
-      }) : <p className={styles.muted}>The logger records every channel at 20 Hz while the engine runs — the last 60 seconds are kept.</p>}
+      }) : <p className={styles.muted}>{tx("The logger records every channel at 20 Hz while the engine runs — the last 60 seconds are kept.")}</p>}
 
       {e?.breakdown && live.running && live.live && (
         <>
-          <div className={styles.sectionHead}><span>WHERE THE NUMBERS COME FROM</span></div>
-          <p className={styles.muted}>Each value starts from your table, then lists every adjustment the ECU made, in order. If a number surprises you, the line that moved it is here.</p>
+          <div className={styles.sectionHead}><span>{tx("WHERE THE NUMBERS COME FROM")}</span></div>
+          <p className={styles.muted}>{tx("Each value starts from your table, then lists every adjustment the ECU made, in order. If a number surprises you, the line that moved it is here.")}</p>
           <CorrectionStack breakdown={{ ...e.breakdown, boost: e.boostSteps }} result={{ timing: live.live.timing, lambda: live.live.lambda }} />
         </>
       )}
 
       <details className={styles.details}>
-        <summary className={styles.summary}>Conditions &amp; fault injection</summary>
+        <summary className={styles.summary}>{tx("Conditions & fault injection")}</summary>
         <div className={styles.detailsBody}>
           <label className={styles.slider}>
             <span>Ambient {Math.round(env.ambientC)} °C</span>
@@ -162,7 +163,7 @@ export function LiveEcuPanel() {
             <input type="range" min={0} max={3000} step={100} value={env.altitudeM} aria-label="Altitude"
               onChange={(ev) => setSession('env', { ...env, altitudeM: Number(ev.target.value) })} />
           </label>
-          <div className={styles.hint}>The dyno breathes the same air: hot air is thinner and closer to knock, and at altitude the barometer is lower before the throttle even opens.</div>
+          <div className={styles.hint}>{tx("The dyno breathes the same air: hot air is thinner and closer to knock, and at altitude the barometer is lower before the throttle even opens.")}</div>
 
           <div className={styles.faultGrid}>
             {FAULTABLE_SENSORS.map((s) => (
@@ -170,38 +171,39 @@ export function LiveEcuPanel() {
                 <span>{s.label}</span>
                 <select value={faults[s.id] ?? 'ok'} aria-label={`${s.label} sensor fault`}
                   onChange={(ev) => setSession('faults', { ...faults, [s.id]: ev.target.value })}>
-                  <option value="ok">Healthy</option>
-                  <option value="bias">Reading high</option>
-                  <option value="open">Open circuit</option>
-                  <option value="short">Short to ground</option>
+                  <option value="ok">{tx("Healthy")}</option>
+                  <option value="bias">{tx("Reading high")}</option>
+                  <option value="open">{tx("Open circuit")}</option>
+                  <option value="short">{tx("Short to ground")}</option>
                 </select>
               </label>
             ))}
             <label className={styles.fault}>
-              <span>Fuel pump</span>
+              <span>{tx("Fuel pump")}</span>
               <select value={faults.pump ?? 'ok'} aria-label="Fuel pump fault" onChange={(ev) => setSession('faults', { ...faults, pump: ev.target.value })}>
-                <option value="ok">Healthy</option><option value="weak">Weak</option>
+                <option value="ok">{tx("Healthy")}</option><option value="weak">{tx("Weak")}</option>
               </select>
             </label>
             <label className={styles.fault}>
-              <span>Oil pump</span>
+              <span>{tx("Oil pump")}</span>
               <select value={faults.oil ?? 'ok'} aria-label="Oil pump fault" onChange={(ev) => setSession('faults', { ...faults, oil: ev.target.value })}>
-                <option value="ok">Healthy</option><option value="low">Worn / low oil</option>
+                <option value="ok">{tx("Healthy")}</option><option value="low">{tx("Worn / low oil")}</option>
               </select>
             </label>
             <label className={styles.fault}>
-              <span>Cooling fan</span>
+              <span>{tx("Cooling fan")}</span>
               <select value={faults.fan ?? 'ok'} aria-label="Cooling fan fault" onChange={(ev) => setSession('faults', { ...faults, fan: ev.target.value })}>
-                <option value="ok">Working</option><option value="failed">Failed</option>
+                <option value="ok">{tx("Working")}</option><option value="failed">{tx("Failed")}</option>
               </select>
             </label>
           </div>
-          <button type="button" className={styles.chip} onClick={() => setSession('faults', {})}>Clear all faults</button>
+          <button type="button" className={styles.chip} onClick={() => setSession('faults', {})}>{tx("Clear all faults")}</button>
         </div>
       </details>
 
       <ExpandableInfo title="Reading an ECU log">
-        A log is the only way to see a controller work: one channel against another, over time. Put boost next to its target and wastegate duty and an overshoot tells you whether the base duty or the integral gain is wrong. Put lambda next to accel enrichment and a stumble on tip-in reads as a lean spike the enrichment did not cover. Put knock retard next to RPM and false knock shows up as retard that tracks engine speed rather than load.
+        
+        {tx("A log is the only way to see a controller work: one channel against another, over time. Put boost next to its target and wastegate duty and an overshoot tells you whether the base duty or the integral gain is wrong. Put lambda next to accel enrichment and a stumble on tip-in reads as a lean spike the enrichment did not cover. Put knock retard next to RPM and false knock shows up as retard that tracks engine speed rather than load.")}
       </ExpandableInfo>
     </Panel>
   );

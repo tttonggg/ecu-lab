@@ -17,6 +17,8 @@ import React from 'react';
 import { clamp } from '../../sim/index.js';
 import { statusColor, utilisationColor } from '../theme.js';
 
+import { tx } from '../i18n.js';
+
 import styles from './Bar.module.css';
 
 /**
@@ -35,7 +37,7 @@ export function Bar({ label, value, max = 100, higherIsBetter = true }) {
   return (
     <div className={styles.wrap}>
       <div className={styles.label}>
-        <span>{label}</span>
+        <span>{tx(label)}</span>
         <span className={styles.pct} style={{ color: tone }}>
           {Math.round(pct)}%
         </span>
@@ -43,7 +45,7 @@ export function Bar({ label, value, max = 100, higherIsBetter = true }) {
       <div
         className={styles.track}
         role="meter"
-        aria-label={label}
+        aria-label={tx(label)}
         aria-valuenow={shown}
         aria-valuemin={0}
         aria-valuemax={max}

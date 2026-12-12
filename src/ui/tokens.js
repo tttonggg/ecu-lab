@@ -83,7 +83,7 @@ export const tokens = Object.freeze({
 
   // Type.
   mono: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
-  sans: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  sans: "'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
 
   // Bare RGB triplets, so translucent washes can be built from the same colours
   // rather than re-typing them at a new alpha. See accAlpha/shadowAlpha below.

@@ -12,6 +12,8 @@
 
 import React, { useId } from 'react';
 
+import { tx } from '../i18n.js';
+
 import styles from './Toggle.module.css';
 
 /**
@@ -30,13 +32,13 @@ export function Toggle({ label, sub, checked, onChange }) {
       className={styles.row}
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={tx(label)}
       aria-describedby={sub ? subId : undefined}
       onClick={() => onChange(!checked)}
     >
       <span>
-        <span className={styles.label}>{label}</span>
-        {sub && <span id={subId} className={styles.sub}>{sub}</span>}
+        <span className={styles.label}>{tx(label)}</span>
+        {sub && <span id={subId} className={styles.sub}>{tx(sub)}</span>}
       </span>
       <span className={styles.track}>
         <span className={styles.knob} />

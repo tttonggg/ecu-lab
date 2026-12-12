@@ -16,6 +16,7 @@ import { StatTile } from '../../primitives/StatTile.jsx';
 import { useBuild, useSession } from '../../state/StoreProvider.jsx';
 
 import styles from './EcuControlScreen.module.css';
+import { tx } from '../../i18n.js';
 
 
 /**
@@ -76,10 +77,10 @@ export function EcuControlScreen({ section, title, icon, liveVars }) {
           : 'No turbo fitted — these settings take effect once one is, on BUILD → INDUCTION.'}</Note></div>
       )}
       {section === 'nitrous' && !build.nitrous && (
-        <div className={styles.note}><Note>No nitrous kit fitted — these settings take effect once one is, on BUILD → INDUCTION.</Note></div>
+        <div className={styles.note}><Note>{tx("No nitrous kit fitted — these settings take effect once one is, on BUILD → INDUCTION.")}</Note></div>
       )}
       {section === 'vvt' && !vvt.intake && (
-        <div className={styles.note}><Note>This engine has fixed cams. Fit cam phasers on BUILD → ENGINE and the targets below start moving the valve events.</Note></div>
+        <div className={styles.note}><Note>{tx("This engine has fixed cams. Fit cam phasers on BUILD → ENGINE and the targets below start moving the valve events.")}</Note></div>
       )}
       <EcuSection section={section} title={title} icon={icon} liveVars={liveVars} />
     </div>

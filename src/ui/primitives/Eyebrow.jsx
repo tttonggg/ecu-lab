@@ -2,6 +2,8 @@
 
 import React from 'react';
 
+import { tx } from '../i18n.js';
+
 import styles from './Eyebrow.module.css';
 
 /**
@@ -15,7 +17,7 @@ export function Eyebrow({ children, icon: Icon }) {
     <div className={styles.eyebrow}>
       <span className={styles.rule} />
       {Icon && <Icon size={13} />}
-      <span>{children}</span>
+      <span>{typeof children === 'string' ? tx(children) : children}</span>
     </div>
   );
 }

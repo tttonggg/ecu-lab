@@ -15,6 +15,7 @@
 import { ChevronDown } from 'lucide-react';
 import React from 'react';
 
+import { tx } from '../i18n.js';
 import styles from './Select.module.css';
 
 /**
@@ -41,19 +42,19 @@ export function Select({
     <div className={wrapClassName} {...rest}>
       <select
         className={styles.select}
-        aria-label={label}
+        aria-label={typeof label === 'string' ? tx(label) : label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
         {groups.map((g) => (
-          <optgroup key={g.label} label={g.label}>
+          <optgroup key={g.label} label={typeof g.label === 'string' ? tx(g.label) : g.label}>
             {g.options.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>{typeof o.label === 'string' ? tx(o.label) : o.label}</option>
             ))}
           </optgroup>
         ))}
         {extra.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <option key={o.value} value={o.value}>{typeof o.label === 'string' ? tx(o.label) : o.label}</option>
         ))}
       </select>
       <ChevronDown size={16} className={styles.chevron} aria-hidden="true" />

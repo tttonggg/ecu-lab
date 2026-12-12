@@ -28,6 +28,7 @@ import { GAME_LAYOUT, addRect, diffTable } from '../../sim/index.js';
 import { T, diffTint, heat, shadowAlpha } from '../theme.js';
 
 import { anchorOf, formatDelta, inRect, opLabel, rectOf, signed, spanSelection, stepsFor } from './selection.js';
+import { tx } from '../i18n.js';
 
 /** @typedef {import('./selection.js').Selection} Selection */
 
@@ -188,7 +189,7 @@ export function TuningGrid({ data, min, max, decimals, selection, setSelection, 
       aria-label="Calibration table: arrows move, Shift+arrows select a range, plus and minus adjust"
     >
     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9.5, color: T.ink2, fontWeight: 700, letterSpacing: 0.8, marginBottom: 4 }}>
-      <span>{LOAD_UNIT_LABEL[axes.loadUnit]} &darr;</span><span>RPM &rarr;</span>
+      <span>{LOAD_UNIT_LABEL[axes.loadUnit]} ↓</span><span>{tx("RPM →")}</span>
     </div>
     <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', border: `1px solid ${T.line}`, borderRadius: 10 }}>
       <div style={{ display: 'inline-block', minWidth: '100%' }}>

@@ -32,6 +32,7 @@ import { useBuild } from '../../state/StoreProvider.jsx';
 import { T, utilisationColor } from '../../theme.js';
 
 import styles from './InjectorsScreen.module.css';
+import { tx } from '../../i18n.js';
 
 /**
  * @param {object} props
@@ -53,17 +54,18 @@ export function InjectorsScreen({ dutyPreview, dutyRpm = 6500, injectorCc, child
 
   return (
     <div className={styles.wrap}>
-      <Eyebrow icon={Fuel}>Injectors</Eyebrow>
-      {!turboOn && <Note>Naturally aspirated — no turbo installed. Add one on <b>BUILD</b> if you want boost to tune around.</Note>}
-      {turboOn && <Note>Turbo hardware, fuel octane and physical injectors live on <b>BUILD</b> — this tab is ECU-side fuel calibration: injector scaling and duty cycle.</Note>}
+      <Eyebrow icon={Fuel}>{tx("Injectors")}</Eyebrow>
+      {!turboOn && <Note>{tx("Naturally aspirated — no turbo installed. Add one on")} <b>{tx("BUILD")}</b>  {tx("if you want boost to tune around.")}</Note>}
+      {turboOn && <Note>{tx("Turbo hardware, fuel octane and physical injectors live on")} <b>{tx("BUILD")}</b>  {tx("— this tab is ECU-side fuel calibration: injector scaling and duty cycle.")}</Note>}
 
       <div className={styles.label}>
-        ECU Injector Scaling <span className={styles.subLabel}>— what the ECU thinks is fitted</span>
+        
+        {tx("ECU Injector Scaling")} <span className={styles.subLabel}>{tx("— what the ECU thinks is fitted")}</span>
       </div>
       <Seg label="ECU Injector Scaling" options={INJECTOR_OPTS.map((o) => ({ label: `${o.cc}`, id: o.cc }))} value={ecuInjectorCc} onChange={(v) => dispatch({ type: ACTIONS.SET_BUILD_FIELD, field: 'ecuInjectorCc', value: v })} equal />
       {ecuInjectorCc !== injectorCc ? (
         <div className={styles.mismatchBanner}>
-          <b>Scaling mismatch.</b> Hardware is {injectorCc}cc but the ECU is calibrated for {ecuInjectorCc}cc — every pulse delivers about {((injectorCc / ecuInjectorCc) * 100).toFixed(0)}% of the intended fuel, so the engine runs {injectorCc > ecuInjectorCc ? 'far too rich' : 'dangerously lean'} everywhere.
+          <b>{tx("Scaling mismatch.")}</b> Hardware is {injectorCc}cc but the ECU is calibrated for {ecuInjectorCc}cc — every pulse delivers about {((injectorCc / ecuInjectorCc) * 100).toFixed(0)}% of the intended fuel, so the engine runs {injectorCc > ecuInjectorCc ? 'far too rich' : 'dangerously lean'} everywhere.
           {/* The wrapper, not the button, is what breaks the line: the button
               sits inside a paragraph and is inline-flex, so without a block
               parent it would run on from the end of the warning text. */}
@@ -74,16 +76,18 @@ export function InjectorsScreen({ dutyPreview, dutyRpm = 6500, injectorCc, child
           </div>
         </div>
       ) : (
-        <div className={styles.matchNote}>ECU scaling matches the fitted injectors.</div>
+        <div className={styles.matchNote}>{tx("ECU scaling matches the fitted injectors.")}</div>
       )}
       {portKitOf(build) && <PortKitScaling build={build} dispatch={dispatch} />}
       <ExpandableInfo title="Injector scaling — the step everyone forgets">
-        The ECU never commands "fuel" — it commands a pulse width, calculated for the injector size it has been <i>told</i> is fitted. Bolt in bigger injectors without updating that number and every pulse delivers proportionally more fuel than intended, so the engine runs rich everywhere regardless of what your AFR table says.
-        <br /><br />Every real tuning platform has this constant: UpRev calls it the <b className={styles.em}>K-fuel multiplier</b> (lower it for bigger injectors), HP Tuners calls it <b className={styles.em}>injector flow rate</b>. It is the first thing you change after a fuel system upgrade, before touching any table.
+        
+        {tx("The ECU never commands \"fuel\" — it commands a pulse width, calculated for the injector size it has been")} <i>told</i>  {tx("is fitted. Bolt in bigger injectors without updating that number and every pulse delivers proportionally more fuel than intended, so the engine runs rich everywhere regardless of what your AFR table says.")}
+        <br /><br />{tx("Every real tuning platform has this constant: UpRev calls it the")} <b className={styles.em}>{tx("K-fuel multiplier")}</b>  {tx("(lower it for bigger injectors), HP Tuners calls it")} <b className={styles.em}>{tx("injector flow rate")}</b>{tx(". It is the first thing you change after a fuel system upgrade, before touching any table.")}
       </ExpandableInfo>
 
       <ExpandableInfo title="Why injector duty cycle limits everything">
-        Injectors flow a rated amount of fuel, and the ECU controls delivery by varying how long each stays open per cycle. As RPM and airflow rise, more fuel is needed in less time, and eventually the injector is open almost the whole cycle — that is duty cycle nearing 100%. Past about 90%, there is no more room to add fuel even if the AFR table calls for it, so the mixture leans out on its own regardless of what you commanded.
+        
+        {tx("Injectors flow a rated amount of fuel, and the ECU controls delivery by varying how long each stays open per cycle. As RPM and airflow rise, more fuel is needed in less time, and eventually the injector is open almost the whole cycle — that is duty cycle nearing 100%. Past about 90%, there is no more room to add fuel even if the AFR table calls for it, so the mixture leans out on its own regardless of what you commanded.")}
       </ExpandableInfo>
 
       <Panel tight className={styles.dutyPanel} data-tour="inj-duty">
@@ -100,7 +104,8 @@ export function InjectorsScreen({ dutyPreview, dutyRpm = 6500, injectorCc, child
             injector is about to do to the mixture. */}
         {dutyDangerous && (
           <div className={styles.dutyWarning}>
-            Undersized for this build — expect forced lean-out
+            
+            {tx("Undersized for this build — expect forced lean-out")}
           </div>
         )}
       </Panel>
@@ -126,18 +131,19 @@ function PortKitScaling({ build, dispatch }) {
   return (
     <>
       <div className={styles.label}>
-        ECU Port Injector Scaling <span className={styles.subLabel}>— what the ECU thinks the port kit is</span>
+        
+        {tx("ECU Port Injector Scaling")} <span className={styles.subLabel}>{tx("— what the ECU thinks the port kit is")}</span>
       </div>
       <Seg label="ECU Port Injector Scaling" options={INJECTOR_OPTS.map((o) => ({ label: `${o.cc}`, id: o.cc }))} value={kitEcu} onChange={setKitEcu} equal />
       {kitEcu !== kitCc ? (
         <div className={styles.mismatchBanner}>
-          <b>Port kit scaling mismatch.</b> The kit is {kitCc}cc but the ECU is calibrated for {kitEcu}cc, so wherever the port set is staged in, it delivers about {((kitCc / kitEcu) * 100).toFixed(0)}% of its share of the fuel.
+          <b>{tx("Port kit scaling mismatch.")}</b> The kit is {kitCc}cc but the ECU is calibrated for {kitEcu}{tx("cc, so wherever the port set is staged in, it delivers about")} {((kitCc / kitEcu) * 100).toFixed(0)}% of its share of the fuel.
           <div className={styles.mismatchAction}>
             <Button onClick={() => setKitEcu(kitCc)}>RESCALE PORT KIT TO {kitCc}cc</Button>
           </div>
         </div>
       ) : (
-        <div className={styles.matchNote}>Port kit scaling matches the fitted injectors.</div>
+        <div className={styles.matchNote}>{tx("Port kit scaling matches the fitted injectors.")}</div>
       )}
     </>
   );

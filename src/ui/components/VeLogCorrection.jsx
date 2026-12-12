@@ -16,6 +16,7 @@ import { Note } from '../primitives/Note.jsx';
 import { VE_LOG_GOOD_PCT } from './advisorReports.js';
 
 import styles from './VeLogCorrection.module.css';
+import { tx } from '../i18n.js';
 
 /** Past this, a cell is far enough off to be worth fixing before anything else. */
 const FAR_PCT = 5;
@@ -49,8 +50,8 @@ export function VeLogCorrection({ corr, pullCount, liveCount, pullInfo, mafPct, 
   if (airModel === 'maf') {
     return (
       <section className={styles.panel} aria-label="Correct VE from logs">
-        <div className={styles.head}>CORRECT VE FROM LOGS</div>
-        <Note>The ECU is running on the MAF, so the VE table is not in the fuel path. Mixture error on a MAF car belongs in the MAF calibration: the MAF transfer correction on this page and the MAF scalar on TUNE › SENSORS.</Note>
+        <div className={styles.head}>{tx("CORRECT VE FROM LOGS")}</div>
+        <Note>{tx("The ECU is running on the MAF, so the VE table is not in the fuel path. Mixture error on a MAF car belongs in the MAF calibration: the MAF transfer correction on this page and the MAF scalar on TUNE › SENSORS.")}</Note>
       </section>
     );
   }
@@ -67,27 +68,28 @@ export function VeLogCorrection({ corr, pullCount, liveCount, pullInfo, mafPct, 
 
   return (
     <section className={styles.panel} aria-label="Correct VE from logs">
-      <div className={styles.head}>CORRECT VE FROM LOGS</div>
+      <div className={styles.head}>{tx("CORRECT VE FROM LOGS")}</div>
       <p className={styles.summary}>
         {pullCount} samples from the last pull · {liveCount} from the LIVE log · <b>{corr.cells}</b> {corr.cells === 1 ? 'cell' : 'cells'} with data
       </p>
       {pullNote && <p className={styles.hint}>{pullNote}</p>}
       {Math.abs(mafPct) >= VE_LOG_GOOD_PCT && (
         <p className={styles.maf} data-tour="velog-maf">
-          The MAF read {Math.abs(mafPct).toFixed(1)}% {mafPct < 0 ? 'low' : 'high'} in these logs. That part is the MAF scalar&apos;s job, on{' '}
-          <a href="#/tune/sensors">TUNE › SENSORS</a>, and is taken out of the numbers below — tune the MAF and the VE table separately, or each hides the other&apos;s error.
+          The MAF read {Math.abs(mafPct).toFixed(1)}% {mafPct < 0 ? 'low' : 'high'}  {tx("in these logs. That part is the MAF scalar's job, on")}{' '}
+          <a href="#/tune/sensors">{tx("TUNE › SENSORS")}</a>{tx(", and is taken out of the numbers below — tune the MAF and the VE table separately, or each hides the other's error.")}
         </p>
       )}
       {corr.cells === 0 ? (
         <p className={styles.hint}>
-          No usable data yet. Run a dyno pull, or drive the LIVE engine warm at a steady throttle through the cells you want to tune. Acceleration enrichment, warm-up fuel, fuel cut, nitrous and protection enrichment are left out, as real tuning software leaves them out.
+          
+          {tx("No usable data yet. Run a dyno pull, or drive the LIVE engine warm at a steady throttle through the cells you want to tune. Acceleration enrichment, warm-up fuel, fuel cut, nitrous and protection enrichment are left out, as real tuning software leaves them out.")}
         </p>
       ) : (
         <>
           <div className={styles.scroll}>
             <table className={styles.grid} aria-label="Logged VE error by cell, percent">
               <thead>
-                <tr><th className={styles.corner}>kPa</th>{RPM.map((r) => <th key={r}>{r >= 1000 ? `${(r / 1000).toFixed(1)}k` : r}</th>)}</tr>
+                <tr><th className={styles.corner}>{tx("kPa")}</th>{RPM.map((r) => <th key={r}>{r >= 1000 ? `${(r / 1000).toFixed(1)}k` : r}</th>)}</tr>
               </thead>
               <tbody>
                 {LOAD.map((load, ri) => (
@@ -111,11 +113,12 @@ export function VeLogCorrection({ corr, pullCount, liveCount, pullInfo, mafPct, 
               : `Largest: ${worst.pct > 0 ? '+' : ''}${worst.pct.toFixed(1)}% at ${worst.rpm} RPM, ${worst.load} kPa. Positive means the engine got more air than the table thought (it ran lean).`}
           </p>
           <div className={styles.actions} data-tour="velog-apply">
-            <Button size="sm" onClick={() => onApply(0.5)} disabled={inSync}>APPLY HALF</Button>
-            <Button size="sm" variant="ghost" onClick={() => onApply(1)} disabled={inSync}>APPLY ALL</Button>
+            <Button size="sm" onClick={() => onApply(0.5)} disabled={inSync}>{tx("APPLY HALF")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => onApply(1)} disabled={inSync}>{tx("APPLY ALL")}</Button>
           </div>
           <p className={styles.hint}>
-            Tuners apply about half, log again and repeat until every cell is within 2–3%. Only cells with data change; applying also resets the fuel trims, which had been covering the same error. A pull is used only while it matches the tune on screen.
+            
+            {tx("Tuners apply about half, log again and repeat until every cell is within 2–3%. Only cells with data change; applying also resets the fuel trims, which had been covering the same error. A pull is used only while it matches the tune on screen.")}
           </p>
         </>
       )}

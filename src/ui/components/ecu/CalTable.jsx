@@ -25,6 +25,7 @@ import {
   blockToText, copyBlock, inRect, interpolate, mapCells, norm, pasteBlock, rowsOf,
   sameTable, setBreakpoint, smooth, textToBlock,
 } from './tableOps.js';
+import { tx } from '../../i18n.js';
 
 /** One clipboard shared by every table on the page, so a block copies across tables. */
 let clip = /** @type {number[][]|null} */ (null);
@@ -183,12 +184,12 @@ export function CalTable({ table, def, meta, onChange, marker, axisVars }) {
         <span className={styles.flex} />
         {twoD && <ViewToggle mode={view} onChange={setView} />}
         {!show3d && <>
-        <button type="button" className={styles.chip} aria-pressed={compare} onClick={() => setCompare(!compare)} disabled={!sameShape}>Compare</button>
-        <button type="button" className={styles.chip} aria-pressed={editAxes} onClick={() => setEditAxes(!editAxes)}>Axes</button>
+        <button type="button" className={styles.chip} aria-pressed={compare} onClick={() => setCompare(!compare)} disabled={!sameShape}>{tx("Compare")}</button>
+        <button type="button" className={styles.chip} aria-pressed={editAxes} onClick={() => setEditAxes(!editAxes)}>{tx("Axes")}</button>
         {/* Toggling clears the selection: a half-taken range means nothing in
             single-cell mode, and a single cell is not an anchor. */}
-        <button type="button" className={styles.chip} aria-pressed={rangeMode} onClick={() => { setRangeMode(!rangeMode); select(null); }}>Range</button>
-        <button type="button" className={styles.chip} onClick={() => select(all)}>All</button>
+        <button type="button" className={styles.chip} aria-pressed={rangeMode} onClick={() => { setRangeMode(!rangeMode); select(null); }}>{tx("Range")}</button>
+        <button type="button" className={styles.chip} onClick={() => select(all)}>{tx("All")}</button>
         </>}
       </div>
 
@@ -273,11 +274,11 @@ export function CalTable({ table, def, meta, onChange, marker, axisVars }) {
               onChange={(e) => setPct(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && pct !== '' && Number.isFinite(Number(pct))) { commit(mapCells(table, target, (v) => v * (1 + Number(pct) / 100), lim)); setPct(''); } }} />
           </span>
-          <button type="button" className={styles.tool} onClick={() => commit(interpolate(table, target, lim))}>Interpolate</button>
-          <button type="button" className={styles.tool} onClick={() => commit(smooth(table, target, lim))}>Smooth</button>
-          <button type="button" className={styles.tool} onClick={doCopy}>Copy</button>
-          <button type="button" className={styles.tool} onClick={doPaste}>Paste</button>
-          {sameShape && <button type="button" className={styles.tool} onClick={resetSel}>Factory</button>}
+          <button type="button" className={styles.tool} onClick={() => commit(interpolate(table, target, lim))}>{tx("Interpolate")}</button>
+          <button type="button" className={styles.tool} onClick={() => commit(smooth(table, target, lim))}>{tx("Smooth")}</button>
+          <button type="button" className={styles.tool} onClick={doCopy}>{tx("Copy")}</button>
+          <button type="button" className={styles.tool} onClick={doPaste}>{tx("Paste")}</button>
+          {sameShape && <button type="button" className={styles.tool} onClick={resetSel}>{tx("Factory")}</button>}
           <button type="button" className={styles.tool} onClick={() => select(null)} aria-label="Clear selection">✕</button>
         </div>
       )}

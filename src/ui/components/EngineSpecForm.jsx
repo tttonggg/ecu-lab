@@ -18,6 +18,7 @@ import { Note } from '../primitives/Note.jsx';
 import { Seg } from '../primitives/Seg.jsx';
 
 import styles from './EngineSpecForm.module.css';
+import { tx } from '../i18n.js';
 
 /** The required figures, in the order a build sheet lists them. */
 const REQUIRED = [
@@ -58,7 +59,7 @@ export function EngineSpecForm({ onCreate, submitLabel = 'CREATE THIS ENGINE' })
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-label="Describe your engine">
       <div className={styles.group}>
-        <div className={styles.label} id="spec-layout">Cylinder layout</div>
+        <div className={styles.label} id="spec-layout">{tx("Cylinder layout")}</div>
         <Seg
           label="Cylinder layout" equal value={spec.configuration}
           options={CONFIG_OPTS.map((c) => ({ id: c, label: `${c} · ${CYL_COUNT[c]} cyl` }))}
@@ -72,11 +73,11 @@ export function EngineSpecForm({ onCreate, submitLabel = 'CREATE THIS ENGINE' })
           const lim = CUSTOM_ENGINE_LIMITS[key];
           return (
             <label key={key} className={styles.field}>
-              <span className={styles.label}>{label}</span>
+              <span className={styles.label}>{tx(label)}</span>
               <span className={styles.inputRow}>
                 <input
                   className={styles.input} inputMode="decimal" autoComplete="off"
-                  value={spec[key]} placeholder={hint}
+                  value={spec[key]} placeholder={tx(hint)}
                   aria-invalid={errors[key] ? 'true' : undefined}
                   onChange={(e) => set({ [key]: e.target.value })}
                 />
@@ -89,13 +90,13 @@ export function EngineSpecForm({ onCreate, submitLabel = 'CREATE THIS ENGINE' })
       </div>
 
       <details className={styles.more}>
-        <summary>More about this engine (optional)</summary>
+        <summary>{tx("More about this engine (optional)")}</summary>
         <p className={styles.note}>
-          Fill in what you know. Anything you leave blank is filled with the typical value named
-          beside it, and listed for you after the engine is created.
+          
+          {tx("Fill in what you know. Anything you leave blank is filled with the typical value named beside it, and listed for you after the engine is created.")}
         </p>
         <label className={styles.field}>
-          <span className={styles.label}>Intake cam duration</span>
+          <span className={styles.label}>{tx("Intake cam duration")}</span>
           <span className={styles.inputRow}>
             <input
               className={styles.input} inputMode="decimal" autoComplete="off" placeholder="210 if unknown"
@@ -106,23 +107,23 @@ export function EngineSpecForm({ onCreate, submitLabel = 'CREATE THIS ENGINE' })
           </span>
           {errors.camDuration && <span className={styles.error} role="alert">{errors.camDuration}</span>}
         </label>
-        <div className={styles.label}>Valvetrain <span className={styles.typical}>DOHC if left blank</span></div>
+        <div className={styles.label}>{tx("Valvetrain")} <span className={styles.typical}>{tx("DOHC if left blank")}</span></div>
         <Seg label="Valvetrain" equal value={spec.valvetrain} options={VALVETRAIN_OPTS} onChange={(v) => set({ valvetrain: v })} />
-        <div className={styles.label}>Valves per cylinder <span className={styles.typical}>4 if left blank</span></div>
+        <div className={styles.label}>{tx("Valves per cylinder")} <span className={styles.typical}>{tx("4 if left blank")}</span></div>
         <Seg label="Valves per cylinder" equal value={spec.valvesPerCyl} options={VALVES_PER_CYL_OPTS.map((n) => ({ id: n, label: String(n) }))} onChange={(v) => set({ valvesPerCyl: Number(v) })} />
-        <div className={styles.label}>Fuel injection <span className={styles.typical}>port if left blank</span></div>
+        <div className={styles.label}>{tx("Fuel injection")} <span className={styles.typical}>{tx("port if left blank")}</span></div>
         <Seg label="Fuel injection" equal value={spec.injection} options={INJECTION_OPTS} onChange={(v) => set({ injection: v })} />
-        <div className={styles.label}>Pistons and rods <span className={styles.typical}>production if left blank</span></div>
+        <div className={styles.label}>{tx("Pistons and rods")} <span className={styles.typical}>{tx("production if left blank")}</span></div>
         <Seg label="Pistons and rods" equal value={spec.bottomEnd} options={BOTTOM_END_OPTS.map((o) => ({ id: o.id, label: o.label.split(' (')[0] }))} onChange={(v) => set({ bottomEnd: v })} />
-        <div className={styles.label}>Block <span className={styles.typical}>aluminium if left blank</span></div>
+        <div className={styles.label}>{tx("Block")} <span className={styles.typical}>{tx("aluminium if left blank")}</span></div>
         <Seg label="Block material" equal value={spec.blockMaterial} options={MATERIAL_OPTS.map((m) => ({ id: m, label: m }))} onChange={(v) => set({ blockMaterial: v })} />
-        <div className={styles.label}>Cylinder head <span className={styles.typical}>aluminium if left blank</span></div>
+        <div className={styles.label}>{tx("Cylinder head")} <span className={styles.typical}>{tx("aluminium if left blank")}</span></div>
         <Seg label="Head material" equal value={spec.headMaterial} options={MATERIAL_OPTS.map((m) => ({ id: m, label: m }))} onChange={(v) => set({ headMaterial: v })} />
       </details>
 
       {displacement != null && (
         <div className={styles.result} data-testid="spec-displacement">
-          That is <b>{displacement.toFixed(2)} L</b> ({(displacement * 61.0237).toFixed(0)} cu in). Check it against your engine&apos;s own figure before creating it.
+          That is <b>{displacement.toFixed(2)} L</b> ({(displacement * 61.0237).toFixed(0)}  {tx("cu in). Check it against your engine's own figure before creating it.")}
         </div>
       )}
       {check.ok && (() => {
@@ -149,9 +150,8 @@ export function EngineSpecForm({ onCreate, submitLabel = 'CREATE THIS ENGINE' })
       )}
       {check.ok && (
         <Note>
-          It starts naturally aspirated, on 91 octane, with no bolt-ons. Add a turbo, supercharger,
-          intercooler or a different fuel on BUILD afterwards, then press RESET ALL TO STOCK on BUILD ›
-          ENGINE: it writes a calibration generated for that hardware.
+          
+          {tx("It starts naturally aspirated, on 91 octane, with no bolt-ons. Add a turbo, supercharger, intercooler or a different fuel on BUILD afterwards, then press RESET ALL TO STOCK on BUILD › ENGINE: it writes a calibration generated for that hardware.")}
         </Note>
       )}
       <div>

@@ -15,6 +15,7 @@ import { useBuild, useSession, useTune } from '../state/StoreProvider.jsx';
 
 import { MISSIONS, advance } from './missions.js';
 import styles from './MissionCoach.module.css';
+import { tx } from '../i18n.js';
 
 /**
  * @param {object} props
@@ -44,7 +45,7 @@ export function MissionCoach({ route, onCourse }) {
   return (
     <section className={styles.coach} aria-label="Practice mission" data-finished={finished ? 'true' : 'false'}>
       <button type="button" className={styles.head} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className={styles.tag}>PRACTICE</span>
+        <span className={styles.tag}>{tx("PRACTICE")}</span>
         <span className={styles.title}>{mission.title}</span>
         <span className={styles.count}>{Math.min(progress.step, mission.steps.length)}/{mission.steps.length}</span>
         <ChevronDown size={15} aria-hidden="true" className={styles.chevron} />
@@ -64,7 +65,7 @@ export function MissionCoach({ route, onCourse }) {
                   <span className={styles.mark} aria-hidden="true">{i < progress.step ? <Check size={12} /> : i + 1}</span>
                   <span>
                     {s.text}
-                    {i < progress.step && <span className={styles.srOnly}> (done)</span>}
+                    {i < progress.step && <span className={styles.srOnly}>  {tx("(done)")}</span>}
                     {i === progress.step && s.hint && <span className={styles.hint}>{s.hint}</span>}
                   </span>
                 </li>
@@ -72,7 +73,7 @@ export function MissionCoach({ route, onCourse }) {
             </ol>
           )}
           <div className={styles.actions}>
-            <Button size="sm" variant="ghost" onClick={onCourse}>BACK TO THE COURSE</Button>
+            <Button size="sm" variant="ghost" onClick={onCourse}>{tx("BACK TO THE COURSE")}</Button>
             <Button size="sm" variant="quiet" onClick={stop}>{finished ? 'CLOSE' : 'STOP PRACTICE'}</Button>
           </div>
         </div>

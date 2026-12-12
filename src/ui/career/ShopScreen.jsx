@@ -10,6 +10,7 @@
 import { BookOpen, Check, ClipboardList, Hammer, Lock, Menu, Users, Wallet, Wrench } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
+import { tf, tx } from '../i18n.js';
 import { Button } from '../primitives/Button.jsx';
 import { ACTIONS } from '../state/reducer.js';
 import { useCareer } from '../state/StoreProvider.jsx';
@@ -17,6 +18,7 @@ import { useCareer } from '../state/StoreProvider.jsx';
 import { EQUIPMENT, MILESTONES, TRAINING, nextRepTier, repTier } from './catalog.js';
 import { HOW_TO_SEE } from './evaluate.js';
 import { jobById } from './jobs.js';
+import { shown, shownLabel } from './lines.js';
 import {
   accept, blockers, board, buy, cannotBuy, cannotTrain, capacity, giveUp, newCareer, nextDay, overhead, train,
 } from './shop.js';
@@ -78,9 +80,11 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
     const job = jobById(id);
     update(accept(career, id));
     setArriving(id);
-    setSpeech({ text: job.says, shirt: job.customer.color });
+    setSpeech({ jobId: job.id, shirt: job.customer.color });
     setTab('today');
   };
+  const spoken = speech ? jobById(speech.jobId) : null;
+  const speechBubble = spoken ? { text: shown(spoken.says, spoken.copy?.says), shirt: speech.shirt } : null;
 
   const TABS = [
     { id: 'today', label: 'TODAY', icon: ClipboardList },
@@ -94,26 +98,26 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
     <div className={styles.screen}>
       <header className={styles.top}>
         <div className={styles.brand}>
-          <span className={styles.brandMaker}>CAREER</span>
-          <span className={styles.brandName}>Your tuning shop</span>
+          <span className={styles.brandMaker}>{tx("CAREER")}</span>
+          <span className={styles.brandName}>{tx("Your tuning shop")}</span>
         </div>
-        <div className={styles.stats} aria-label="Shop status">
-          <span className={styles.stat}><span className={styles.statKey}>DAY</span>{career.day}</span>
-          <span className={styles.stat} data-testid="shop-money"><span className={styles.statKey}>CASH</span>{money(career.money)}</span>
-          <span className={styles.stat} data-testid="shop-rep"><span className={styles.statKey}>REP</span>{career.rep} · {tier.title}</span>
+        <div className={styles.stats} aria-label={tx('Shop status')}>
+          <span className={styles.stat}><span className={styles.statKey}>{tx("DAY")}</span>{career.day}</span>
+          <span className={styles.stat} data-testid="shop-money"><span className={styles.statKey}>{tx("CASH")}</span>{money(career.money)}</span>
+          <span className={styles.stat} data-testid="shop-rep"><span className={styles.statKey}>{tx("REP")}</span>{career.rep} · {tx(tier.title)}</span>
         </div>
-        <Button size="sm" variant="ghost" onClick={onMenu} aria-label="Main menu"><Menu size={15} aria-hidden="true" /> MENU</Button>
+        <Button size="sm" variant="ghost" onClick={onMenu} aria-label={tx('Main menu')}><Menu size={15} aria-hidden="true" />  {tx("MENU")}</Button>
       </header>
 
       <div className={styles.sceneWrap}>
-        <ShopScene career={career} arriving={arriving} departing={departing} speech={speech} />
+        <ShopScene career={career} arriving={arriving} departing={departing} speech={speechBubble} />
       </div>
 
-      <nav className={styles.tabs} aria-label="Shop">
+      <nav className={styles.tabs} aria-label={tx('Shop')}>
         {TABS.map((t) => (
           <button key={t.id} type="button" className={styles.tab} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             <t.icon size={15} aria-hidden="true" />
-            <span>{t.label}</span>
+            <span>{tx(t.label)}</span>
             {t.count > 0 && <span className={styles.count}>{t.count}</span>}
           </button>
         ))}
@@ -123,53 +127,53 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
         {tab === 'today' && (
           <>
             {unseen && (
-              <section className={styles.card} data-tone={VERDICT[last.verdict].tone} aria-label="Job result">
-                <div className={styles.cardTag}>{VERDICT[last.verdict].title.toUpperCase()} · {jobById(last.jobId).customer.name}</div>
-                <p className={styles.quote}>&ldquo;{last.line}&rdquo;</p>
+              <section className={styles.card} data-tone={VERDICT[last.verdict].tone} aria-label={tx('Job result')}>
+                <div className={styles.cardTag}>{tx(VERDICT[last.verdict].title).toUpperCase()} · {jobById(last.jobId).customer.name}</div>
+                <p className={styles.quote}>&ldquo;{tx(last.line)}&rdquo;</p>
                 <ul className={styles.checks}>
                   {last.results.map((r) => (
                     <li key={r.label} data-pass={r.pass ? 'true' : 'false'}>
                       <span className={styles.mark} aria-hidden="true">{r.pass ? '✓' : '✗'}</span>
                       <span>
-                        <b>{r.label}</b><span className={styles.measured}>{r.measured}</span>
-                        {!r.pass && r.type && HOW_TO_SEE[r.type] && <span className={styles.how}>How to see it: {HOW_TO_SEE[r.type]}</span>}
+                        <b>{shownLabel(r)}</b><span className={styles.measured}>{r.measured}</span>
+                        {!r.pass && r.type && HOW_TO_SEE[r.type] && <span className={styles.how}>{tx('How to see it:')} {tx(HOW_TO_SEE[r.type])}</span>}
                       </span>
                     </li>
                   ))}
                 </ul>
                 <div className={styles.payout}>
-                  <span>{last.paid >= 0 ? 'Paid' : 'Cost'} <b>{money(Math.abs(last.paid))}</b>{last.repair ? ` (after a ${money(last.repair)} repair)` : ''}</span>
-                  <span>Reputation <b>{last.repChange >= 0 ? '+' : ''}{last.repChange}</b></span>
+                  <span>{last.paid >= 0 ? tx('Paid') : tx('Cost')} <b>{money(Math.abs(last.paid))}</b>{last.repair ? tf(' (after a {cost} repair)', { cost: money(last.repair) }) : ''}</span>
+                  <span>{tx("Reputation")} <b>{last.repChange >= 0 ? '+' : ''}{last.repChange}</b></span>
                 </div>
-                {last.verdict === 'pass' && <p className={styles.teach}><b>What this job was about:</b> {jobById(last.jobId).teaches}</p>}
-                {!last.leaves && <p className={styles.teach}>The car is still on its lift. Have another look.</p>}
-                <Button size="sm" onClick={() => update({ ...career, lastSeen: last.seq })}>OK</Button>
+                {last.verdict === 'pass' && <p className={styles.teach}><b>{tx('What this job was about:')}</b> {tx(jobById(last.jobId).teaches)}</p>}
+                {!last.leaves && <p className={styles.teach}>{tx("The car is still on its lift. Have another look.")}</p>}
+                <Button size="sm" onClick={() => update({ ...career, lastSeen: last.seq })}>{tx("OK")}</Button>
               </section>
             )}
             {working ? (
-              <section className={styles.card} aria-label="On the bay">
-                <div className={styles.cardTag}>ON THE BAY · {working.customer.car}</div>
-                <p className={styles.quote}>&ldquo;{working.says}&rdquo;</p>
-                <p className={styles.small}><b>{working.customer.name} wants:</b> {working.wants}</p>
+              <section className={styles.card} aria-label={tx('On the bay')}>
+                <div className={styles.cardTag}>{tf('ON THE BAY · {car}', { car: working.customer.car })}</div>
+                <p className={styles.quote}>&ldquo;{tx(working.says)}&rdquo;</p>
+                <p className={styles.small}><b>{working.customer.name} {tx('wants:')}</b> {tx(working.wants)}</p>
                 <div className={styles.row}>
-                  <Button onClick={onWork}><Wrench size={15} aria-hidden="true" /> WORK ON THE CAR</Button>
-                  <Button variant="quiet" size="sm" onClick={() => update(giveUp(career, working.id))}>SEND IT BACK UNFINISHED</Button>
+                  <Button onClick={onWork}><Wrench size={15} aria-hidden="true" />  {tx("WORK ON THE CAR")}</Button>
+                  <Button variant="quiet" size="sm" onClick={() => update(giveUp(career, working.id))}>{tx("SEND IT BACK UNFINISHED")}</Button>
                 </div>
               </section>
             ) : (
-              <section className={styles.card} aria-label="On the bay">
-                <div className={styles.cardTag}>THE BAY IS EMPTY</div>
-                <p className={styles.small}>{waiting.some((j) => blockers(career, j).length === 0) ? 'A customer is waiting. Take their car in from CUSTOMERS.' : 'Nobody you can help yet. Train or buy what the next customer needs.'}</p>
-                <Button size="sm" variant="ghost" onClick={() => setTab('customers')}><Users size={14} aria-hidden="true" /> CUSTOMERS</Button>
+              <section className={styles.card} aria-label={tx('On the bay')}>
+                <div className={styles.cardTag}>{tx("THE BAY IS EMPTY")}</div>
+                <p className={styles.small}>{waiting.some((j) => blockers(career, j).length === 0) ? tx('A customer is waiting. Take their car in from CUSTOMERS.') : tx('Nobody you can help yet. Train or buy what the next customer needs.')}</p>
+                <Button size="sm" variant="ghost" onClick={() => setTab('customers')}><Users size={14} aria-hidden="true" />  {tx("CUSTOMERS")}</Button>
               </section>
             )}
             {career.lifts.filter((l) => l.jobId !== career.working).map((l) => {
               const job = jobById(l.jobId);
               return (
-                <section key={l.jobId} className={styles.card} aria-label={`${job.customer.name}'s car`}>
-                  <div className={styles.cardTag}>ON A LIFT · {job.customer.car}</div>
-                  <p className={styles.small}>{job.customer.name}: {job.wants}</p>
-                  <Button size="sm" variant="ghost" onClick={() => update({ ...career, working: l.jobId })}>PUT IT ON THE BAY</Button>
+                <section key={l.jobId} className={styles.card} aria-label={tf("{name}'s car", { name: job.customer.name })}>
+                  <div className={styles.cardTag}>{tf('ON A LIFT · {car}', { car: job.customer.car })}</div>
+                  <p className={styles.small}>{job.customer.name}: {tx(job.wants)}</p>
+                  <Button size="sm" variant="ghost" onClick={() => update({ ...career, working: l.jobId })}>{tx("PUT IT ON THE BAY")}</Button>
                 </section>
               );
             })}
@@ -178,43 +182,43 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
 
         {tab === 'customers' && (
           <>
-            <p className={styles.intro}>{career.lifts.length}/{capacity(career)} lifts in use. Customers describe what the car does; working out why is the job.</p>
+            <p className={styles.intro}>{career.lifts.length}/{capacity(career)}  {tx("lifts in use. Customers describe what the car does; working out why is the job.")}</p>
             {waiting.map((job) => {
               const blocked = blockers(career, job);
               return (
                 <section key={job.id} className={styles.card} aria-label={`${job.customer.name}, ${job.customer.car}`}>
-                  <div className={styles.cardTag}>{job.build ? 'ENGINE BUILD' : job.generated ? `WALK-IN · ${TIER_NAME[job.tier].toUpperCase()}` : TIER_NAME[job.tier].toUpperCase()} · {job.customer.name} · {job.customer.car}</div>
-                  <p className={styles.quote}>&ldquo;{job.says}&rdquo;</p>
-                  <p className={styles.small}><b>Wants:</b> {job.wants}</p>
-                  <div className={styles.meta}><span>Pays <b>{money(job.pay)}</b></span><span>Reputation <b>+{job.rep}</b></span></div>
-                  {blocked.length > 0 && <p className={styles.blocked}><Lock size={12} aria-hidden="true" /> Needs: {blocked.join(' · ')}</p>}
-                  <Button size="sm" disabled={blocked.length > 0} onClick={() => takeJob(job.id)} aria-label={`Take ${job.customer.name}'s car`}>TAKE THE CAR</Button>
+                  <div className={styles.cardTag}>{job.build ? tx('ENGINE BUILD') : job.generated ? tf('WALK-IN · {tier}', { tier: tx(TIER_NAME[job.tier]).toUpperCase() }) : tx(TIER_NAME[job.tier]).toUpperCase()} · {job.customer.name} · {job.customer.car}</div>
+                  <p className={styles.quote}>&ldquo;{shown(job.says, job.copy?.says)}&rdquo;</p>
+                  <p className={styles.small}><b>{tx('Wants:')}</b> {shown(job.wants, job.copy?.wants)}</p>
+                  <div className={styles.meta}><span>{tx("Pays")} <b>{money(job.pay)}</b></span><span>{tx("Reputation")} <b>+{job.rep}</b></span></div>
+                  {blocked.length > 0 && <p className={styles.blocked}><Lock size={12} aria-hidden="true" /> {tx('Needs:')} {blocked.join(' · ')}</p>}
+                  <Button size="sm" disabled={blocked.length > 0} onClick={() => takeJob(job.id)} aria-label={tf("Take {name}'s car", { name: job.customer.name })}>{tx("TAKE THE CAR")}</Button>
                 </section>
               );
             })}
-            {waiting.length === 0 && <p className={styles.intro}>No one else is waiting today.</p>}
+            {waiting.length === 0 && <p className={styles.intro}>{tx("No one else is waiting today.")}</p>}
             <section className={styles.card} aria-label="Tomorrow">
-              <div className={styles.cardTag}>DAY {career.day} · CLOSING UP</div>
-              <p className={styles.small}>New customers come in every day, and the better your reputation, the bigger their jobs. Cars on the lifts wait for you overnight. Opening tomorrow costs the day&apos;s running costs, {money(overhead(career))}.</p>
-              <Button size="sm" variant="ghost" onClick={() => update(nextDay(career))}>OPEN TOMORROW</Button>
+              <div className={styles.cardTag}>{tf('DAY {n} · CLOSING UP', { n: career.day })}</div>
+              <p className={styles.small}>{tx("New customers come in every day, and the better your reputation, the bigger their jobs. Cars on the lifts wait for you overnight. Opening tomorrow costs the day's running costs,")} {money(overhead(career))}.</p>
+              <Button size="sm" variant="ghost" onClick={() => update(nextDay(career))}>{tx("OPEN TOMORROW")}</Button>
             </section>
           </>
         )}
 
         {tab === 'upgrades' && (
           <>
-            <p className={styles.intro}>Money well spent changes what the shop can do. Every item here changes the work, not just the look.</p>
+            <p className={styles.intro}>{tx("Money well spent changes what the shop can do. Every item here changes the work, not just the look.")}</p>
             {EQUIPMENT.filter((e) => e.price > 0).map((e) => {
               const why = cannotBuy(career, e.id);
               const own = career.owned.includes(e.id);
               return (
-                <section key={e.id} className={styles.card} data-owned={own ? 'true' : 'false'} aria-label={e.title}>
-                  <div className={styles.cardTag}>{own ? 'OWNED' : money(e.price)} · {e.title}</div>
-                  <p className={styles.small}>{e.does}</p>
-                  {own ? <span className={styles.owned}><Check size={14} aria-hidden="true" /> In the shop</span> : (
+                <section key={e.id} className={styles.card} data-owned={own ? 'true' : 'false'} aria-label={tx(e.title)}>
+                  <div className={styles.cardTag}>{own ? tx('OWNED') : money(e.price)} · {tx(e.title)}</div>
+                  <p className={styles.small}>{tx(e.does)}</p>
+                  {own ? <span className={styles.owned}><Check size={14} aria-hidden="true" />  {tx("In the shop")}</span> : (
                     <>
                       {why && <p className={styles.blocked}><Lock size={12} aria-hidden="true" /> {why}</p>}
-                      <Button size="sm" disabled={!!why} onClick={() => update(buy(career, e.id))} aria-label={`Buy ${e.title}`}>BUY</Button>
+                      <Button size="sm" disabled={!!why} onClick={() => update(buy(career, e.id))} aria-label={tf('Buy {item}', { item: tx(e.title) })}>{tx("BUY")}</Button>
                     </>
                   )}
                 </section>
@@ -225,18 +229,18 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
 
         {tab === 'training' && (
           <>
-            <p className={styles.intro}>A new shop can correct airflow, fuel, injectors and sensors. Every other part of the ECU opens with training.</p>
+            <p className={styles.intro}>{tx("A new shop can correct airflow, fuel, injectors and sensors. Every other part of the ECU opens with training.")}</p>
             {TRAINING.map((t) => {
               const why = cannotTrain(career, t.id);
               const done = career.trained.includes(t.id);
               return (
-                <section key={t.id} className={styles.card} data-owned={done ? 'true' : 'false'} aria-label={t.title}>
-                  <div className={styles.cardTag}>{done ? 'COMPLETED' : money(t.price)} · {t.title}</div>
-                  <p className={styles.small}>{t.summary}</p>
-                  {done ? <Button size="sm" variant="ghost" onClick={() => setLesson(t.id)}>REVIEW THE LESSON</Button> : (
+                <section key={t.id} className={styles.card} data-owned={done ? 'true' : 'false'} aria-label={tx(t.title)}>
+                  <div className={styles.cardTag}>{done ? tx('COMPLETED') : money(t.price)} · {tx(t.title)}</div>
+                  <p className={styles.small}>{tx(t.summary)}</p>
+                  {done ? <Button size="sm" variant="ghost" onClick={() => setLesson(t.id)}>{tx("REVIEW THE LESSON")}</Button> : (
                     <>
                       {why && <p className={styles.blocked}><Lock size={12} aria-hidden="true" /> {why}</p>}
-                      <Button size="sm" disabled={!!why} onClick={() => { update(train(career, t.id)); setLesson(t.id); }} aria-label={`Take the ${t.title} course`}>TAKE THE COURSE</Button>
+                      <Button size="sm" disabled={!!why} onClick={() => { update(train(career, t.id)); setLesson(t.id); }} aria-label={tf('Take the {title} course', { title: tx(t.title) })}>{tx("TAKE THE COURSE")}</Button>
                     </>
                   )}
                 </section>
@@ -248,39 +252,39 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
         {tab === 'books' && (
           <>
             <section className={styles.card} aria-label="Reputation">
-              <div className={styles.cardTag}>REPUTATION · {tier.title}</div>
+              <div className={styles.cardTag}>{tf('REPUTATION · {title}', { title: tx(tier.title) })}</div>
               <div className={styles.repTrack}><span className={styles.repFill} style={{ width: `${nextTier ? Math.min(100, ((career.rep - tier.min) / (nextTier.min - tier.min)) * 100) : 100}%` }} /></div>
-              <p className={styles.small}>{nextTier ? `${nextTier.min - career.rep} more to become a ${nextTier.title.toLowerCase()}.` : 'As good as a shop gets.'} Good work raises it; unsafe work or unfinished cars cost it.</p>
+              <p className={styles.small}>{nextTier ? tf('{n} more to become a {title}.', { n: nextTier.min - career.rep, title: tx(nextTier.title).toLowerCase() }) : tx('As good as a shop gets.')}  {tx("Good work raises it; unsafe work or unfinished cars cost it.")}</p>
             </section>
             <section className={styles.card} aria-label="Running costs">
-              <div className={styles.cardTag}>RUNNING COSTS · {money(overhead(career))} A DAY</div>
-              <p className={styles.small}>Rent, and what the shop has grown into: every extra lift, the dyno, the lounge. Paid each time the day moves on.</p>
+              <div className={styles.cardTag}>{tf('RUNNING COSTS · {cost} A DAY', { cost: money(overhead(career)) })}</div>
+              <p className={styles.small}>{tx("Rent, and what the shop has grown into: every extra lift, the dyno, the lounge. Paid each time the day moves on.")}</p>
             </section>
             <section className={styles.card} aria-label="Milestones">
-              <div className={styles.cardTag}>MILESTONES · {career.milestones.length}/{MILESTONES.length}</div>
+              <div className={styles.cardTag}>{tf('MILESTONES · {done}/{total}', { done: career.milestones.length, total: MILESTONES.length })}</div>
               <ul className={styles.plain}>
-                {MILESTONES.map((m) => <li key={m.id} data-done={career.milestones.includes(m.id) ? 'true' : 'false'}>{career.milestones.includes(m.id) ? '★' : '☆'} {m.title}</li>)}
+                {MILESTONES.map((m) => <li key={m.id} data-done={career.milestones.includes(m.id) ? 'true' : 'false'}>{career.milestones.includes(m.id) ? '★' : '☆'} {tx(m.title)}</li>)}
               </ul>
             </section>
             <section className={styles.card} aria-label="Job history">
-              <div className={styles.cardTag}>RECENT WORK</div>
-              {career.history.length === 0 ? <p className={styles.small}>Nothing yet.</p> : (
+              <div className={styles.cardTag}>{tx("RECENT WORK")}</div>
+              {career.history.length === 0 ? <p className={styles.small}>{tx("Nothing yet.")}</p> : (
                 <ul className={styles.plain}>
                   {career.history.slice(0, 12).map((h, i) => (
-                    <li key={i}>Day {h.day} · {jobById(h.jobId)?.customer.name} · {VERDICT[h.verdict]?.title} · {money(h.paid)}</li>
+                    <li key={i}>{tf('Day {day} · {name} · {verdict} · {paid}', { day: h.day, name: jobById(h.jobId)?.customer.name, verdict: tx(VERDICT[h.verdict]?.title), paid: money(h.paid) })}</li>
                   ))}
                 </ul>
               )}
             </section>
             <section className={styles.card} aria-label="Start over">
               {!confirmReset ? (
-                <Button size="sm" variant="quiet" onClick={() => setConfirmReset(true)}>START A NEW CAREER</Button>
+                <Button size="sm" variant="quiet" onClick={() => setConfirmReset(true)}>{tx("START A NEW CAREER")}</Button>
               ) : (
                 <>
-                  <p className={styles.small}>This deletes the shop: money, reputation, equipment, training and every car. Sandbox is not affected.</p>
+                  <p className={styles.small}>{tx("This deletes the shop: money, reputation, equipment, training and every car. Sandbox is not affected.")}</p>
                   <div className={styles.row}>
-                    <Button size="sm" variant="danger" onClick={() => { update(newCareer()); setConfirmReset(false); }}>DELETE THE SHOP</Button>
-                    <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>KEEP IT</Button>
+                    <Button size="sm" variant="danger" onClick={() => { update(newCareer()); setConfirmReset(false); }}>{tx("DELETE THE SHOP")}</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>{tx("KEEP IT")}</Button>
                   </div>
                 </>
               )}
@@ -292,15 +296,15 @@ export function ShopScreen({ onWork, onMenu, onLearn }) {
       {lesson && (() => {
         const t = TRAINING.find((x) => x.id === lesson);
         return (
-          <div className={styles.lessonScrim} role="dialog" aria-modal="true" aria-label={`${t.title} lesson`}>
+          <div className={styles.lessonScrim} role="dialog" aria-modal="true" aria-label={tf('{title} lesson', { title: tx(t.title) })}>
             <div className={styles.lesson}>
-              <div className={styles.cardTag}>TRAINING · {t.title}</div>
-              {t.lesson.map((para) => <p key={para} className={styles.lessonText}>{para}</p>)}
-              <p className={styles.small}><b>Opens:</b> {[...t.pages.map((pg) => `TUNE › ${pg.toUpperCase()}`), ...(t.sections ?? []).map((sc) => `the ECU settings on TUNE › ${sc.toUpperCase()}`)].join(', ')}.</p>
-              {t.deeper && <p className={styles.small}><b>Go deeper:</b> {t.deeper}{onLearn ? '.' : ''}</p>}
+              <div className={styles.cardTag}>{tf('TRAINING · {title}', { title: tx(t.title) })}</div>
+              {t.lesson.map((para) => <p key={para} className={styles.lessonText}>{tx(para)}</p>)}
+              <p className={styles.small}><b>{tx("Opens:")}</b> {[...t.pages.map((pg) => tf('TUNE › {page}', { page: pg.toUpperCase() })), ...(t.sections ?? []).map((sc) => tf('the ECU settings on TUNE › {page}', { page: sc.toUpperCase() }))].join(', ')}.</p>
+              {t.deeper && <p className={styles.small}><b>{tx("Go deeper:")}</b> {tx(t.deeper)}{onLearn ? '.' : ''}</p>}
               <div className={styles.row}>
-                <Button size="sm" onClick={() => setLesson(null)}>GOT IT</Button>
-                {onLearn && <Button size="sm" variant="ghost" onClick={onLearn}>OPEN THE COURSE</Button>}
+                <Button size="sm" onClick={() => setLesson(null)}>{tx("GOT IT")}</Button>
+                {onLearn && <Button size="sm" variant="ghost" onClick={onLearn}>{tx("OPEN THE COURSE")}</Button>}
               </div>
             </div>
           </div>
